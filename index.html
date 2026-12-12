@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مساعد المواقف</title>
+<style>
+:root{--bg:#0f1420;--card:#182033;--card2:#1f2940;--tx:#e8ecf5;--mut:#93a0ba;--ac:#5b9cff;--ok:#3ecf8e;--bad:#ff6b6b;--warn:#ffb84d;--bd:#2a3550}
+*{box-sizing:border-box}
+body{margin:0;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+header{position:sticky;top:0;z-index:5;background:#0b101b;border-bottom:1px solid var(--bd);padding:8px 12px}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.top h1{font-size:16px;margin:0}
+.dir{margin-top:6px;background:var(--card2);border-right:4px solid var(--ac);padding:6px 10px;border-radius:8px;font-size:13px;display:none}
+.dir b{color:var(--ac)}
+main{max-width:720px;margin:0 auto;padding:14px}
+h2{font-size:18px;margin:4px 0 8px}
+p.h{color:var(--mut);font-size:13px;margin:0 0 10px}
+textarea,input,select{width:100%;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit;font-size:16px;margin:4px 0}
+textarea{min-height:105px;resize:vertical}
+input[type=checkbox]{width:auto;margin:0 0 0 8px;accent-color:var(--ac);transform:scale(1.15)}
+label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
+label.chk{display:flex;align-items:center;color:var(--tx);cursor:pointer;margin:8px 0;font-size:13px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 16px;margin:6px 0 6px 6px;min-height:44px}
+.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--bd)}
+.btn.bad{background:var(--bad)}
+.btn.sm{padding:6px 11px;min-height:34px;font-size:12px}
+.btn:disabled,.chip:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.card.off{opacity:.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{padding:8px 13px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--mut);font-size:13px}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chip.ok{background:#123326;color:var(--ok);border-color:var(--ok)}
+.tag{font-size:11px;background:var(--card2);color:var(--ac);padding:2px 8px;border-radius:99px}
+.tag.w{color:var(--warn)}
+.err{background:#3a1a1f;border:1px solid var(--bad);padding:10px;border-radius:10px;margin:10px 0;word-break:break-word;font-size:13px}
+.okBox{background:#123326;border:1px solid var(--ok);padding:10px;border-radius:10px;margin:10px 0;word-break:break-word;font-size:13px}
+.warnBox{background:#2a2410;border:1px solid var(--warn);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:13px}
+.load{color:var(--mut);padding:12px;text-align:center;background:var(--card2);border-radius:10px;margin:10px 0}
+.msg{background:var(--card);border-radius:12px;padding:8px 12px;margin:8px 0;border-right:4px solid var(--ac)}
+.msg .w{font-weight:700;font-size:13px;color:var(--ac)}
+.msg.me{border-right-color:var(--ok);background:#152827}.msg.me .w{color:var(--ok)}
+.chatList{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.chatMsg{border-radius:12px;padding:10px 12px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.chatMsg.me{align-self:flex-start;background:#152827;border-right:4px solid var(--ok)}
+.chatMsg.model{align-self:flex-end;background:var(--card);border-right:4px solid var(--ac);border:1px solid var(--bd);border-right-width:4px;border-right-color:var(--ac)}
+.chatMsg .w{font-weight:700;font-size:12px;margin-bottom:4px;color:var(--ac)}
+.chatMsg.me .w{color:var(--ok)}
+.actRow{background:var(--card2);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;margin-top:6px;font-size:12px;white-space:normal}
+.note{font-size:11px;color:var(--mut)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.inRow{display:flex;gap:6px;align-items:center}
+.inRow input{flex:1}
+.inRow button{margin:4px 0;padding:10px 12px;min-height:44px;white-space:nowrap}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;max-width:520px;width:92%;max-height:88vh;max-height:88dvh;overflow-y:auto;box-shadow:0 12px 40px #000c}
+dialog::backdrop{background:#000a}
+.menuBtn{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;font-size:16px;min-height:44px;min-width:44px}
+.backdrop{position:fixed;inset:0;background:#000a;z-index:15;display:none}
+.backdrop.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;height:100dvh;width:min(310px,86vw);background:var(--card);border-left:1px solid var(--bd);z-index:20;padding:14px;overflow-y:auto;transform:translateX(105%);transition:transform .2s ease}
+.drawer.open{transform:none}
+.step{display:block;width:100%;text-align:right;padding:10px 12px;margin:4px 0;background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font-size:14px;min-height:42px}
+.step.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.step:disabled{opacity:.4;cursor:not-allowed}
+.sitRow{display:flex;gap:4px;align-items:stretch;margin:5px 0}
+.sitBtn{flex:1;text-align:right;padding:8px 10px;background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font-size:13px;overflow:hidden}
+.sitBtn.on{border-color:var(--ac);background:#1b2d4d}
+.sitBtn small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitDel{background:var(--card2);color:var(--mut);border:1px solid var(--bd);border-radius:10px;padding:0 10px;min-width:40px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><button class="menuBtn" id="menuBtn" onclick="openMenu()" aria-label="القائمة والمراحل">☰</button><h1>🧭 مساعد المواقف</h1><button class="btn sec" style="margin:0;padding:8px 12px;min-height:44px" onclick="openSettings()">⚙️ الإعدادات</button></div>
+  <div class="dir" id="dirBar"></div>
+</header>
+<div class="backdrop" id="backdrop" onclick="closeMenu()"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="المراحل وسجل المواقف">
+  <div class="row" style="justify-content:space-between"><b>المراحل</b><button class="menuBtn" id="closeDrawerBtn" onclick="closeMenu()" aria-label="إغلاق القائمة">✕</button></div>
+  <p class="note">تقدر تفتح أي مرحلة؛ ⚠️ كتعني باقي ما عمرها أو تبدلات معطياتها.</p>
+  <div id="steps"></div>
+  <hr style="border-color:var(--bd);margin:10px 0">
+  <div class="row">
+    <button class="btn" style="flex:1;margin:0" onclick="newSituation()">➕ موقف جديد</button>
+    <button class="btn sec" style="margin:0" onclick="openPeople()">👥 الأشخاص</button>
+  </div>
+  <div style="margin-top:10px"><b>سجل المواقف</b></div>
+  <input id="histSearch" placeholder="🔍 بحث فالمواقف..." oninput="histQuery=this.value;renderHist()" style="padding:7px 10px;font-size:13px;margin:6px 0">
+  <div id="hist"></div>
+</aside>
+<main id="view"></main>
+
+<dialog id="settings" aria-label="إعدادات المودل والخصوصية">
+  <h2>إعدادات المودل</h2>
+  <p class="h">أي مزود بصيغة OpenAI (القياسية أو غير القياسية). المفتاح كيبقى فهاد الجهاز بوحدو.</p>
+  <label>رابط المزود (Base URL أو رابط /chat/completions كامل)</label>
+  <input id="sUrl" dir="ltr" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false">
+  <div id="sUrlPrev" class="note" dir="ltr" style="word-break:break-all"></div>
+  <label>المفتاح (API Key)</label>
+  <div class="inRow">
+    <input id="sKey" dir="ltr" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+    <button type="button" class="btn sec" id="keyVisBtn" onclick="toggleKeyVis()" aria-label="إظهار أو إخفاء المفتاح">👁️</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="sNoSaveKey" onchange="saveSettings(true)"> لا تحفظ المفتاح فالمتصفح (لهاد الجلسة فقط)</label>
+  <p class="note">تنبيه أمني: حفظ المفتاح فالمتصفح كيعرضو للقراءة إلا كان الجهاز أو الإضافات مخترقة.</p>
+  <label>المودل (اختر من اللائحة أو كتب الاسم)</label>
+  <div class="row">
+    <button type="button" class="btn sec" onclick="fetchModels()">جلب النماذج</button>
+    <select id="sModelList" class="hidden" dir="ltr" style="flex:1;margin:6px 0" onchange="if(this.value){$('sModel').value=this.value;saveSettings(true)}"></select>
+  </div>
+  <input id="sModel" dir="ltr" placeholder="model-name" autocomplete="off" spellcheck="false">
+  <label>لغة التحليل</label>
+  <select id="sLang" onchange="saveSettings(true)"><option value="darija">الدارجة المغربية</option><option value="fusha">العربية الفصحى</option></select>
+  <label class="chk"><input type="checkbox" id="sAnon" onchange="saveSettings(true)"> 🔒 إخفاء الأسماء الحقيقية قبل الإرسال ([[شخص_01]]، [[شخص_02]]...)</label>
+  <div class="row">
+    <button type="button" class="btn" onclick="saveAndClose()">حفظ ✔️</button>
+    <button type="button" class="btn sec" onclick="testSettings()">جرب الاتصال</button>
+    <button type="button" class="btn sec" onclick="closeSettings()">سد</button>
+  </div>
+  <div id="sMsg" style="margin-top:6px"></div>
+  <hr style="border-color:var(--bd)">
+  <div class="row">
+    <button type="button" class="btn sec" onclick="exportData()">تصدير JSON</button>
+    <button type="button" class="btn sec" onclick="document.getElementById('imp').click()">استيراد JSON</button>
+    <button type="button" class="btn bad" onclick="wipe()">مسح كلشي</button>
+  </div>
+  <input type="file" id="imp" accept=".json,application/json" class="hidden" onchange="importData(event)">
+  <p class="note">المواقف والشخصيات كتتحفظ غير فهاد المتصفح. "تصدير" ما كيدخل فيه المفتاح.</p>
+</dialog>
+
+<script>
+const DEFAULT_CATS=["الأهل","العائلة","الأصدقاء","المعارف","زملاء العمل","الشريك / الزوج(ة)"];
+const CAT_HINT={"الأهل":"الوالدين والإخوة","العائلة":"الأقارب"};
+const KEY="sit_assistant_v3", V2_KEY="sit_assistant_v2", V1_KEY="sit_assistant_v1", CFG="sit_assistant_cfg_v1";
+const STEPS=["الهدف","الموقف","الشخصيات","العالم","التفاعل","النصيحة"];
+const TONES=["حازمة","هادئة","تصالحية"];
+const FLD_LBL={motive:"دافع",fear:"خوف",view:"نظرة",conf:"ثقة",desc:"وصف",rel:"علاقة",cat:"تصنيف",goal:"الهدف",direction:"الاتجاه",situation:"الموقف"};
+
+const memStore={};
+function sGet(k){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return memStore[k]||null}
+function sSet(k,v){memStore[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function sDel(k){delete memStore[k];try{localStorage.removeItem(k)}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const safeId=id=>/^[a-z0-9_-]{1,32}$/i.test(String(id||""))?String(id):uid();
+function hashStr(s){let h=2166136261;s=String(s||"");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+
+const WORD_CH=(()=>{try{return new RegExp("[\\p{L}\\p{N}]","u")}catch(e){return /[a-zA-Z0-9\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/}})();
+const isW=ch=>!!ch&&WORD_CH.test(ch);
+
+const blankSit=()=>({id:uid(),title:"",updatedAt:Date.now(),step:0,goal:"",direction:"",situation:"",cats:[],clarify:[],offIds:[],world:[],dialogue:[],dlgSummary:"",dlgSumCount:0,advice:null,adviceTone:"حازمة",chat:[],outcome:"",outcomeSaved:false,quickReview:false,incompleteIds:[],dangerNote:false,matchWarn:"",hashes:{}});
+
+function sanChar(c,m){
+  const oid=String(c.id||""), nid=safeId(oid);
+  if(oid&&m)m[oid]=nid;
+  const memories=Array.isArray(c.memories)
+    ?c.memories.filter(x=>x&&typeof x==="object"&&x.note).map(x=>({sitId:String(x.sitId||""),date:Number(x.date)||0,note:String(x.note)}))
+    :(c.memory?[{sitId:"",date:0,note:String(c.memory)}]:[]);
+  return {id:nid,name:String(c.name||""),desc:String(c.desc||""),rel:String(c.rel||""),cat:String(c.cat||DEFAULT_CATS[0]),archived:!!c.archived,memories};
+}
+function sanSit(raw,m){
+  const s=Object.assign(blankSit(),raw||{});
+  s.id=safeId(s.id);
+  ["cats","offIds","world","dialogue","clarify","incompleteIds"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  ["title","goal","direction","situation","dlgSummary","outcome","adviceTone","matchWarn"].forEach(k=>{if(typeof s[k]!=="string")s[k]=""});
+  s.cats=s.cats.map(String).filter(Boolean);
+  s.clarify=s.clarify.filter(q=>q&&typeof q==="object"&&q.q).map(q=>({q:String(q.q),a:String(q.a||"")}));
+  s.offIds=s.offIds.map(x=>(m&&m[String(x)])||safeId(x));
+  s.incompleteIds=s.incompleteIds.map(x=>(m&&m[String(x)])||safeId(x));
+  s.world=s.world.filter(w=>w&&typeof w==="object").map(w=>({id:(m&&m[String(w.id||"")])||safeId(w.id),motive:String(w.motive||""),fear:String(w.fear||""),view:String(w.view||""),conf:String(w.conf||"متوسطة")}));
+  s.dialogue=s.dialogue.filter(d=>d&&typeof d==="object"&&d.text).map(d=>({whoId:d.whoId?((m&&m[String(d.whoId)])||safeId(d.whoId)):"",who:String(d.who||"?"),text:String(d.text),me:!!d.me,t:d.t||0}));
+  s.chat=Array.isArray(s.chat)?s.chat.filter(c=>c&&typeof c==="object"&&c.text).map(c=>({
+    role:c.role==="me"?"me":"model",text:String(c.text),t:Number(c.t)||0,
+    question:c.question?String(c.question):"",
+    actions:Array.isArray(c.actions)?c.actions.filter(a=>a&&typeof a==="object"&&a.type).map(a=>Object.assign({},a,{status:(a.status==="applied"||a.status==="rejected")?a.status:"pending",noteMsg:a.noteMsg?String(a.noteMsg):""})):[]
+  })):[];
+  if(s.advice&&typeof s.advice!=="object")s.advice=null;
+  if(!s.hashes||typeof s.hashes!=="object")s.hashes={};
+  if(typeof s.step!=="number"||s.step<0||s.step>5)s.step=0;
+  if(!TONES.includes(s.adviceTone))s.adviceTone="حازمة";
+  s.dangerNote=!!s.dangerNote; s.outcomeSaved=!!s.outcomeSaved; s.quickReview=!!s.quickReview;
+  s.dlgSumCount=Number(s.dlgSumCount)||0;
+  if(!s.updatedAt)s.updatedAt=Date.now();
+  return s;
+}
+function migratePayload(p){
+  const m={};
+  const chars=Array.isArray(p.chars)?p.chars.filter(c=>c&&typeof c==="object").map(c=>sanChar(c,m)):[];
+  let sits=Array.isArray(p.situations)?p.situations.filter(x=>x&&typeof x==="object").map(x=>sanSit(x,m)):[sanSit(p,m)];
+  if(!sits.length)sits=[blankSit()];
+  const activeId=sits.some(x=>x.id===p.activeId)?p.activeId:sits[0].id;
+  const customCats=Array.isArray(p.customCats)?p.customCats.map(String).filter(c=>c&&!DEFAULT_CATS.includes(c)):[];
+  return {schemaVersion:3,consented:!!p.consented,activeId,customCats,chars,situations:sits};
+}
+function loadData(){
+  try{
+    const raw=sGet(KEY)||sGet(V2_KEY)||sGet(V1_KEY);
+    if(raw){const d=migratePayload(JSON.parse(raw));sSet(KEY,JSON.stringify(d));return d}
+  }catch(e){}
+  const s=blankSit();
+  return {schemaVersion:3,consented:false,activeId:s.id,customCats:[],chars:[],situations:[s]};
+}
+
+let D=loadData(), sessionKey="", saveTm=null;
+const curSit=()=>D.situations.find(x=>x.id===D.activeId)||D.situations[0];
+let S=curSit(), busy=false, busyMsg="", errState=null, runEpoch=0, activeAC=null;
+let editId=null, charDraft=null, peopleMode=false, draftSay="", chatDraft="", histQuery="", addingCat=false, showArch=false;
+let quickDraft="", quickAsk=null, quickOpen=false;
+
+const allCatsList=()=>[...DEFAULT_CATS,...(D.customCats||[])];
+function touchSit(sit=S){
+  sit.updatedAt=Date.now();
+  const base=(sit.direction||sit.goal||sit.situation||"").trim().replace(/\s+/g," ");
+  sit.title=base?base.slice(0,40)+(base.length>40?"…":""):"";
+}
+function flushSave(){if(saveTm){clearTimeout(saveTm);saveTm=null}sSet(KEY,JSON.stringify(D))}
+function save(imm=false,dirty=false){
+  if(dirty)touchSit(S);
+  if(imm){flushSave();return}
+  if(saveTm)clearTimeout(saveTm);
+  saveTm=setTimeout(flushSave,400);
+}
+window.addEventListener("pagehide",flushSave);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSave()});
+function cfg(){let c={};try{c=JSON.parse(sGet(CFG)||"{}")}catch(e){}if(c.noSaveKey)c.key=sessionKey;return c}
+
+/* ---------- Dependencies & Anonymization ---------- */
+function activeChars(sit=S){const off=sit.offIds||[];return D.chars.filter(c=>!c.archived&&sit.cats.includes(c.cat)&&!off.includes(c.id))}
+function hInputs(sit=S){
+  const clar=(sit.clarify||[]).map(q=>q.q+":"+q.a).join("|");
+  return hashStr(sit.direction+"|"+sit.situation+"|"+sit.cats.join(",")+"|"+clar+"|"+activeChars(sit).map(c=>c.id+c.name+c.desc+c.rel+c.cat).join("|"));
+}
+const hWorld=(sit=S)=>hashStr(hInputs(sit)+"|"+sit.world.map(w=>w.id+w.motive+w.fear+w.view).join("|"));
+const hDlg=(sit=S)=>hashStr(hWorld(sit)+"|"+sit.dialogue.map(d=>(d.me?1:0)+d.who+d.text).join("|"));
+function recalcHashes(sit=S){
+  if(sit.world.length&&sit.hashes.world)sit.hashes.world=hInputs(sit);
+  if(sit.dialogue.length&&sit.hashes.dlg)sit.hashes.dlg=hWorld(sit);
+  if(sit.advice&&sit.hashes.advice)sit.hashes.advice=hDlg(sit);
+}
+const staleWorld=(sit=S)=>!!(sit.world.length&&sit.hashes.world&&sit.hashes.world!==hInputs(sit));
+const staleDlg=(sit=S)=>!!(sit.dialogue.length&&sit.hashes.dlg&&sit.hashes.dlg!==hWorld(sit));
+const staleAdvice=(sit=S)=>!!(sit.advice&&sit.hashes.advice&&sit.hashes.advice!==hDlg(sit));
+
+function buildAnonMap(list){
+  const m=[];
+  list.forEach((c,i)=>{
+    if(c.name&&c.name.trim().length>=2)m.push({real:c.name.trim(),alias:"[[شخص_"+String(i+1).padStart(2,"0")+"]]"});
+  });
+  return m.sort((a,b)=>b.real.length-a.real.length);
+}
+function maskStr(s,map){
+  let out=String(s||"");
+  for(const x of map){
+    const r=x.real, a=x.alias; let pos=0, res="";
+    while(pos<out.length){
+      const idx=out.indexOf(r,pos);
+      if(idx<0){res+=out.slice(pos);break}
+      const before=idx>0?out[idx-1]:"", after=idx+r.length<out.length?out[idx+r.length]:"";
+      if(!isW(before)&&!isW(after)){res+=out.slice(pos,idx)+a;pos=idx+r.length}
+      else{res+=out.slice(pos,idx+1);pos=idx+1}
+    }
+    out=res;
+  }
+  return out;
+}
+function unmaskStr(s,map){
+  let out=String(s||"");
+  const byAlias=[...map].sort((a,b)=>b.alias.length-a.alias.length);
+  for(const x of byAlias)out=out.split(x.alias).join(x.real);
+  return out;
+}
+
+/* ---------- URL / Key / LLM ---------- */
+function cleanUrl(u){
+  u=String(u||"").replace(/[\u200B-\u200F\u202A-\u202E\uFEFF\s]+/g,"");
+  if(!u)return "";
+  if(!/^https?:\/\//i.test(u))u=(/^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(u)?"http://":"https://")+u;
+  return u.replace(/\/+$/,"");
+}
+const cleanKey=k=>String(k||"").replace(/[\u200B-\u200F\u202A-\u202E\uFEFF\r\n\t]+/g,"").trim().replace(/^Bearer\s+/i,"").trim();
+function endpoint(u){
+  const r=cleanUrl(u!=null?u:cfg().url); if(!r)return "";
+  if(/\/chat\/completions(\?|$)/i.test(r))return r;
+  const q=r.indexOf("?"); return q>=0?r.slice(0,q).replace(/\/+$/,"")+"/chat/completions"+r.slice(q):r+"/chat/completions";
+}
+function modelsEndpoint(u){
+  const r=cleanUrl(u!=null?u:cfg().url); if(!r)return "";
+  if(/\/models(\?|$)/i.test(r))return r;
+  if(/\/chat\/completions(\?|$)/i.test(r))return r.replace(/\/chat\/completions/i,"/models");
+  const q=r.indexOf("?"); return q>=0?r.slice(0,q).replace(/\/+$/,"")+"/models"+r.slice(q):r+"/models";
+}
+const IDLE_MS=45000;
+const modelOk=()=>{const c=cfg();return !!(cleanUrl(c.url)&&cleanKey(c.key)&&String(c.model||"").trim())};
+function needModel(){
+  if(modelOk())return true;
+  openSettings();setMsg("هاد الخطوة كتحتاج مودل. دخل الرابط والمفتاح واسم المودل ومن بعد اضغط حفظ.","warn");
+  return false;
+}
+function extractContent(d){
+  if(d&&d.error&&d.error.message)throw new Error("المزود: "+d.error.message);
+  const ch=d&&d.choices&&d.choices[0]; if(!ch)return "";
+  const m=ch.message||ch; let txt=m&&m.content;
+  if(Array.isArray(txt))txt=txt.map(p=>typeof p==="string"?p:(p&&p.text)||"").join("");
+  if(typeof txt!=="string"&&typeof ch.text==="string")txt=ch.text;
+  return typeof txt==="string"?txt:"";
+}
+async function callOnce(system,user,temp,onProg,useTemp=true){
+  const c=cfg(), url=endpoint(c.url), key=cleanKey(c.key), model=String(c.model||"").trim();
+  if(!url||!key||!model){const e=new Error("المودل ما مضبوطش. دخل الرابط والمفتاح واسم المودل من ⚙️ الإعدادات.");e.cfg=true;throw e}
+  const ac=new AbortController(); activeAC=ac;
+  let tm=null;
+  const resetTm=()=>{if(tm)clearTimeout(tm);tm=setTimeout(()=>ac.abort(),IDLE_MS)};
+  const tmo=()=>new Error("المودل تأخر بزاف بلا استجابة. عاود، ولا بدل المودل من ⚙️ الإعدادات.");
+  resetTm();
+  try{
+    const body={model,stream:true,messages:[{role:"system",content:system},{role:"user",content:user}]};
+    if(useTemp&&temp!=null)body.temperature=temp;
+    let r;
+    try{r=await fetch(url,{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify(body)})}
+    catch(e){if(ac.signal.aborted)throw tmo();throw new Error("ما قدرتش نتصل بالمزود (الرابط، الأنترنيت، أو CORS). "+((e&&e.message)||""))}
+    if(!r.ok){
+      let t="";try{t=(await r.text()).slice(0,260)}catch(e){}
+      if((r.status===400||r.status===422)&&useTemp&&/temperature|unsupported_parameter|unsupported_value/i.test(t)){const e=new Error("temp");e.noTemp=true;throw e}
+      throw new Error("المزود رجع خطأ "+r.status+". "+t);
+    }
+    const ct=(r.headers.get("content-type")||"").toLowerCase();
+    let txt="";
+    if(r.body&&typeof r.body.getReader==="function"){
+      const rd=r.body.getReader(), dec=new TextDecoder();
+      let buf="", rawAll="", sse=ct.includes("text/event-stream");
+      while(true){
+        let ch;try{ch=await rd.read()}catch(e){if(ac.signal.aborted)throw tmo();throw e}
+        if(ch.done)break;
+        resetTm();
+        const part=dec.decode(ch.value,{stream:true}); rawAll+=part;
+        if(!sse&&/^\s*data:\s*/m.test(rawAll))sse=true;
+        if(sse){
+          buf+=part; const lines=buf.split("\n"); buf=lines.pop()||"";
+          for(const ln of lines){
+            const s=ln.trim(); if(!s.startsWith("data:"))continue;
+            const p=s.slice(5).trim(); if(!p||p==="[DONE]")continue;
+            try{
+              const j=JSON.parse(p), c0=j.choices&&j.choices[0];
+              const d=(c0&&c0.delta&&c0.delta.content)||(c0&&c0.message&&c0.message.content)||(c0&&c0.text)||"";
+              if(typeof d==="string"&&d){txt+=d;if(onProg)onProg(txt)}
+            }catch(e){}
+          }
+        }
+      }
+      if(!sse&&rawAll.trim()){let d;try{d=JSON.parse(rawAll)}catch(e){throw new Error("جواب المزود ماشي JSON صحيح.")}txt=extractContent(d)}
+    }else{
+      let d;try{d=await r.json()}catch(e){if(ac.signal.aborted)throw tmo();throw new Error("جواب المزود ماشي JSON صحيح.")}
+      txt=extractContent(d);
+    }
+    if(!txt.trim()){const e=new Error("المودل رجع جواب خاوي.");e.retry=true;throw e}
+    return txt;
+  }finally{if(tm)clearTimeout(tm);if(activeAC===ac)activeAC=null}
+}
+function updateStreamUI(raw){
+  const p=$("ldProg"); if(!p)return;
+  const cl=stripThink(raw).replace(/[\n\r]+/g," ").trim();
+  p.textContent=cl?(" ("+cl.length+" حرف)"):"";
+}
+async function llm(system,user,{json=true,temp=0.7,onProg=updateStreamUI}={}){
+  const ep=runEpoch; let useTemp=(temp!=null);
+  const once=async()=>{
+    try{const t=await callOnce(system,user,temp,onProg,useTemp);return json?parseJSON(t):stripThink(t).trim()}
+    catch(e){if(e&&e.noTemp&&useTemp&&ep===runEpoch){useTemp=false;const t=await callOnce(system,user,temp,onProg,false);return json?parseJSON(t):stripThink(t).trim()}throw e}
+  };
+  try{return await once()}catch(e){if(e&&e.retry&&ep===runEpoch)return await once();throw e}
+}
+function stripThink(t){
+  t=String(t||"").replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi,"");
+  return t.replace(/<think(?:ing)?>[\s\S]*$/i,"").replace(/<\/?think(?:ing)?>/gi,"");
+}
+function repairJSON(t){
+  let o="",inS=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(!inS){if(ch==='"'){inS=true;o+=ch}else if(ch===","){const m=t.slice(i+1).match(/^\s*([}\]])/);if(!m)o+=ch}else o+=ch}
+    else{
+      if(ch==="\\"){const nx=t[i+1]||"";if('"\\/bfnrtu'.indexOf(nx)>=0){o+=ch+nx;i++}else o+="\\\\"}
+      else if(ch==='"'){
+        const rest=t.slice(i+1);
+        if(/^\s*(?:$|[}\]]|,\s*(?:$|["{\[\]}]|true|false|null|-?\d)|:\s*(?:["{\[\-]|true|false|null|\d))/.test(rest)){inS=false;o+=ch}else o+='\\"';
+      }else if(ch==="\n")o+="\\n";else if(ch==="\r"){}else if(ch==="\t")o+=" ";else o+=ch;
+    }
+  }
+  return o;
+}
+function parseJSON(t){
+  const raw=String(t);t=stripThink(raw);
+  if(!/[\[{]/.test(t))t=raw.replace(/<\/?think(?:ing)?>/gi,"");
+  const f=t.match(/```(?:json)?\s*([\s\S]*?)```/i); if(f&&/[\[{]/.test(f[1]))t=f[1]; else t=t.replace(/```(?:json)?/gi,"");
+  t=t.replace(/[\u201C\u201D]/g,'"');
+  const a=t.search(/[\[{]/), bad=()=>{const e=new Error("المودل ما رجعش بيانات مفهومة. عاود.");e.retry=true;return e};
+  if(a<0)throw bad();
+  const open=t[a], close=open==="{"?"}":"]", b=t.lastIndexOf(close); if(b<a)throw bad();
+  const c=t.slice(a,b+1);
+  try{return JSON.parse(c)}catch(e){}
+  try{return JSON.parse(repairJSON(c))}catch(e){}
+  throw bad();
+}
+
+function sysPrompt(){
+  const fusha=cfg().lang==="fusha";
+  const lang=fusha?"تكتب بالعربية الفصحى البسيطة والواضحة.":"تكتب بالدارجة المغربية البسيطة والواضحة (مثال: «ما خاصكش تزيد فالمجادلة دابا حيت غادي يحس بالضغط»، «قول ليه: سمح ليا ولكن هاد النقطة مهمة عندي»).";
+  return "أنت مساعد يحلل المواقف الاجتماعية والعاطفية. "+lang+" اعتمد فقط على ما كتبه المستخدم ولا تخترع وقائع. حلل المواقف بصراحة ومنطق وواقعية بلا مجاملة وبلا وعظ. فقط إذا ظهر في الموقف خطر حقيقي ووشيك (عنف جسدي مباشر، ابتزاز خطير، أو نية إيذاء النفس/انتحار — وليس التعابير المجازية مثل قتلني بالفقسة)، أضف \"danger\":true في JSON.";
+}
+function ctx(sit=S,anon=null){
+  const active=activeChars(sit), clar=(sit.clarify||[]).filter(q=>q.a.trim()).map(q=>"- "+q.q+" -> "+q.a).join("\n");
+  const out="الاتجاه (هدف المستخدم الحاكم): "+sit.direction+"\nالموقف: "+sit.situation+(clar?"\nتوضيحات:\n"+clar:"")+"\nالتصنيفات: "+sit.cats.join("، ")+"\nالشخصيات:\n"+active.map((c,i)=>{
+    const mems=(c.memories||[]).slice(-4).map(m=>m.note).filter(Boolean).join(" / ");
+    return (i+1)+") id="+c.id+" | "+c.name+" | تصنيف: "+c.cat+" | وصف: "+c.desc+" | العلاقة: "+c.rel+(mems?" | سجل سابق: "+mems:"");
+  }).join("\n");
+  return anon?maskStr(out,anon):out;
+}
+function matchItem(arr,c,chList,anon){
+  if(!Array.isArray(arr))return {item:{},missed:true};
+  const byId=arr.find(y=>y&&y.id===c.id);
+  if(byId)return {item:byId,missed:false};
+  const nm=c.name.trim().toLowerCase();
+  const sameChars=chList.filter(x=>x.name.trim().toLowerCase()===nm);
+  if(sameChars.length===1){
+    const byName=arr.filter(y=>y&&y.name&&(anon?unmaskStr(String(y.name),anon):String(y.name)).trim().toLowerCase()===nm);
+    if(byName.length===1)return {item:byName[0],missed:false};
+  }
+  return {item:{},missed:true};
+}
+function findChar(ch,l){
+  if(l.whoId){const f=ch.find(c=>c.id===l.whoId);if(f)return f}
+  const nm=String(l.who||"").trim().toLowerCase();
+  const matches=ch.filter(c=>c.name.trim().toLowerCase()===nm);
+  return matches.length===1?matches[0]:null;
+}
+
+/* ---------- UI & History ---------- */
+function setStep(n){if(busy)return;peopleMode=false;errState=null;editId=null;charDraft=null;quickAsk=null;S.step=n;save(true,false);render();window.scrollTo(0,0)}
+function openPeople(){if(busy)return;peopleMode=true;editId=null;charDraft=null;errState=null;closeMenu();render();window.scrollTo(0,0)}
+function maxStep(sit=S){
+  let m=0; if(sit.direction)m=1; if(m>=1&&sit.situation&&sit.cats.length)m=2; if(m>=2&&activeChars(sit).length)m=3;
+  if(m>=3&&sit.world.length)m=4; if(m>=4&&sit.dialogue.length)m=5; return m;
+}
+function newSituation(){
+  if(busy)return; flushSave();
+  const s=blankSit(); D.situations.unshift(s); D.activeId=s.id; S=s;
+  peopleMode=false; editId=null; charDraft=null; errState=null; draftSay=""; chatDraft=""; quickDraft=""; quickAsk=null; quickOpen=false;
+  save(true,false); closeMenu(); render(); window.scrollTo(0,0);
+}
+function newSitWithChar(id){
+  if(busy)return; flushSave();
+  const c=D.chars.find(x=>x.id===id); if(!c)return;
+  if(c.archived)c.archived=false;
+  const s=blankSit();
+  s.cats=[c.cat];
+  s.offIds=D.chars.filter(x=>!x.archived&&x.cat===c.cat&&x.id!==id).map(x=>x.id);
+  D.situations.unshift(s); D.activeId=s.id; S=s;
+  peopleMode=false; editId=null; charDraft=null; errState=null; draftSay=""; chatDraft=""; quickDraft=""; quickAsk=null; quickOpen=true;
+  save(true,true); closeMenu(); render(); window.scrollTo(0,0);
+}
+function switchSit(id){
+  if(busy||id===D.activeId)return; flushSave();
+  const f=D.situations.find(x=>x.id===id); if(!f)return;
+  D.activeId=id; S=f; peopleMode=false; editId=null; charDraft=null; errState=null; draftSay=""; chatDraft=""; quickDraft=""; quickAsk=null; quickOpen=false;
+  flushSave(); closeMenu(); render(); window.scrollTo(0,0);
+}
+function delSit(id){
+  if(busy||!confirm("تمسح هاد الموقف من السجل؟ (الشخصيات كتبقى محفوظة)"))return;
+  D.situations=D.situations.filter(x=>x.id!==id);
+  if(!D.situations.length)D.situations.push(blankSit());
+  if(D.activeId===id){D.activeId=D.situations[0].id;S=D.situations[0]}
+  peopleMode=false; editId=null; charDraft=null; errState=null; draftSay=""; chatDraft=""; quickAsk=null;
+  save(true,false); render();
+}
+function openMenu(){$("drawer").classList.add("open");$("backdrop").classList.add("on");$("closeDrawerBtn").focus()}
+function closeMenu(){$("drawer").classList.remove("open");$("backdrop").classList.remove("on")}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("drawer").classList.contains("open")){closeMenu();$("menuBtn").focus()}});
+function fmtTime(ts){try{return new Date(ts).toLocaleDateString("ar-MA",{month:"short",day:"numeric"})}catch(e){return ""}}
+
+function renderHist(){
+  const q=histQuery.trim().toLowerCase();
+  const sorted=[...D.situations].filter(x=>!q||(x.title+" "+x.situation+" "+x.direction).toLowerCase().includes(q)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  $("hist").innerHTML=sorted.length?sorted.map(x=>`<div class="sitRow"><button class="sitBtn ${x.id===D.activeId?"on":""}" ${busy?"disabled":""} onclick="switchSit('${x.id}')">${esc(x.title||"موقف جديد")}<small>${STEPS[x.step]||""} · ${fmtTime(x.updatedAt)}</small></button><button class="sitDel" ${busy?"disabled":""} onclick="delSit('${x.id}')" aria-label="مسح الموقف">🗑️</button></div>`).join(""):`<div class="note">ما كاينش مواقف.</div>`;
+}
+
+/* ---------- Quick Single-Text Input & Review ---------- */
+function sitHasContent(sit=S){
+  return !!(sit.goal.trim()||sit.direction.trim()||sit.situation.trim()||sit.world.length||sit.dialogue.length||sit.advice);
+}
+function quickBoxHtml(){
+  const fresh=!sitHasContent()&&S.step===0;
+  const open=fresh||quickOpen||!!quickAsk||S.quickReview;
+  if(!open)return `<div style="margin-bottom:8px"><button class="btn sec sm" onclick="quickOpen=true;render(true)">✍️ وصف الموقف والهدف فنص واحد</button></div>`;
+  const askHtml=quickAsk?`<div class="warnBox"><b>الموقف الحالي فيه محتوى. شنو بغيتي تدير؟</b><div class="row" style="margin-top:6px"><button class="btn sm" onclick="confirmQuick(true)">فتح موقف جديد بهاد النص</button><button class="btn sm sec" onclick="confirmQuick(false)">تعويض الموقف الحالي</button><button class="btn sm sec" onclick="quickAsk=null;render(true)">إلغاء</button></div></div>`:"";
+  const revHtml=S.quickReview?renderReviewBox():"";
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between"><b>💬 احكي الموقف كامل فنص واحد</b>${!fresh?`<button class="btn sec sm" onclick="quickOpen=false;S.quickReview=false;render(true)">إخفاء</button>`:""}</div>
+    <p class="note">كتب الموقف، شنو بغيتي توصل ليه (الهدف)، وشكون الشخصيات اللي معاك فنص واحد بحال دردشة عادية.</p>
+    <textarea id="quickIn" style="min-height:95px" oninput="quickDraft=this.value" placeholder="مثلا: تخاصمت مع صاحبي كريم حيت ما ردش ليا السلف، وخويا يونس كيحاول يصلح بيناتنا. بغيت نرجع فلوسي بلا ما نخسر كريم...">${esc(quickDraft)}</textarea>
+    <div class="row"><button class="btn" onclick="askQuickFill()">✨ عمر المراحل وابني العالم</button></div>
+    ${askHtml}${revHtml}
+  </div>`;
+}
+function renderReviewBox(){
+  const ch=activeChars();
+  const inc=(S.incompleteIds||[]).map(id=>D.chars.find(c=>c.id===id)).filter(c=>c&&!c.archived);
+  const incHtml=inc.map(c=>`<div class="warnBox"><b>شخصية جديدة: ${esc(c.name)}</b><label>شكون هذا وشنو كيجمعك بيه؟</label><input value="${esc((c.desc?c.desc+" — ":"")+c.rel)}" placeholder="كتب وصف مختصر وعلاقتك بيه..." oninput="updQuickChar('${c.id}',this.value)"></div>`).join("");
+  const worldRows=ch.map(c=>{
+    const w=S.world.find(x=>x.id===c.id);
+    return `<div>• <b>${esc(c.name)}</b> (${esc(c.cat)})${w&&w.motive?": "+esc(w.motive):""}</div>`;
+  }).join("");
+  return `<div class="okBox" style="margin-top:8px">
+    <b>✅ ملخص المراجعة (تقدر تعدلو قبل التفاعل):</b>
+    <div><b>الهدف:</b> ${esc(S.direction)}</div>
+    <div><b>الموقف:</b> ${esc(S.situation.slice(0,140))}${S.situation.length>140?"…":""}</div>
+    <div><b>الشخصيات ودوافعهم:</b>${worldRows||" —"}</div>
+    ${incHtml}
+    <div style="margin-top:8px"><b>نكملو للتفاعل ولا بغيتي تعدل شي حاجة؟</b></div>
+    <div class="row" style="margin-top:4px">
+      <button class="btn sm" onclick="S.quickReview=false;toInteract()">نكملو للتفاعل ▶️</button>
+      <button class="btn sec sm" onclick="S.quickReview=false;setStep(0)">عدل الهدف</button>
+      <button class="btn sec sm" onclick="S.quickReview=false;setStep(1)">عدل الموقف</button>
+      <button class="btn sec sm" onclick="S.quickReview=false;setStep(2)">عدل الشخصيات</button>
+      <button class="btn sec sm" onclick="S.quickReview=false;setStep(3)">عدل العالم</button>
+    </div>
+  </div>`;
+}
+function updQuickChar(id,val){const c=D.chars.find(x=>x.id===id);if(!c)return;c.desc=val;if(!c.rel)c.rel=val;save(false,true)}
+function askQuickFill(){
+  const el=$("quickIn"), txt=(el?el.value:quickDraft).trim();
+  if(!txt){errState={msg:"كتب الموقف والهدف والشخصيات أولا.",fn:null};render(true);return}
+  if(!needModel())return;
+  quickDraft=txt;
+  if(sitHasContent()){quickAsk=txt;render(true);return}
+  runQuickExtract(txt,false);
+}
+function confirmQuick(asNew){const txt=quickAsk;quickAsk=null;if(txt)runQuickExtract(txt,asNew)}
+function runQuickExtract(txt,asNew){
+  const ep=runEpoch, targetSit=asNew?null:S, known=D.chars.filter(c=>!c.archived);
+  const anon=cfg().anon?buildAnonMap(known):null;
+  const knownTxt=known.length?known.map(c=>`id=${c.id} | ${c.name} | ${c.cat} | ${c.desc} | علاقة:${c.rel}`).join("\n"):"ما كاين حتى شخصية محفوظة.";
+  const catsTxt=allCatsList().slice(0,6).join("، ");
+  const sys=sysPrompt()+` استخرج من نص المستخدم المراحل 1 إلى 4 فقط (بلا حوار وبلا نصيحة):
+- goal: هدف المستخدم كما عبر عنه.
+- direction: الهدف ملخصا فجملة تبدأ بفعل.
+- situation: وصف الموقف.
+- cats: مصفوفة تصنيفات من هاد اللائحة فقط (${catsTxt}) بحد أقصى 6.
+- chars: الشخصيات المذكورة فالنص (بحد أقصى 5). إلا كانت شخصية كاينة فلائحة الشخصيات المحفوظة استعمل id ديالها، وإلا كانت جديدة خلي id فارغ واكتب name، desc، rel، cat.
+- world: فرضيات لكل شخصية (motive، fear، view، conf) مرتبطة بـ id (أو name إلا كانت جديدة).
+- questions: حتى 3 أسئلة توضيحية قصيرة إلا كان شي جانب ناقص.
+أجب بـ JSON فقط: {"danger":false,"goal":"...","direction":"...","situation":"...","cats":["..."],"chars":[{"id":"","name":"...","desc":"...","rel":"...","cat":"..."}],"world":[{"id":"","name":"...","motive":"...","fear":"...","view":"...","conf":"متوسطة"}],"questions":[{"q":"..."}]}`;
+  const usr="الشخصيات المحفوظة:\n"+(anon?maskStr(knownTxt,anon):knownTxt)+"\n\nنص المستخدم:\n"+(anon?maskStr(txt,anon):txt);
+  run(async()=>{
+    const r=await llm(sys,usr,{temp:0.5});
+    if(ep!==runEpoch)return;
+    const dec=v=>anon?unmaskStr(String(v||""),anon):String(v||"");
+    const sitText=dec(r.situation).trim(), dirText=dec(r.direction).trim(), goalText=dec(r.goal).trim()||txt;
+    if(!sitText&&!dirText){const e=new Error("المودل ما استخرجش معطيات كافية. عاود.");e.retry=true;throw e}
+    const validCats=allCatsList().slice(0,6), rawChars=(Array.isArray(r.chars)?r.chars:[]).slice(0,5);
+    const linked=[], newChars=[], incIds=[], refMap={};
+    for(const rc of rawChars){
+      if(!rc||typeof rc!=="object")continue;
+      const nm=dec(rc.name).trim(); if(!nm)continue;
+      const ds=dec(rc.desc).trim(), rl=dec(rc.rel).trim();
+      let ct=dec(rc.cat).trim(); if(!validCats.includes(ct))ct=validCats[0];
+      let ex=rc.id?known.find(k=>k.id===rc.id):null;
+      if(!ex){const nml=nm.toLowerCase(), ms=known.filter(k=>k.name.trim().toLowerCase()===nml);if(ms.length===1)ex=ms[0]}
+      if(ex){linked.push(ex);refMap[ex.id]=ex.id;refMap[nm.toLowerCase()]=ex.id}
+      else{
+        const nc={id:uid(),name:nm,desc:ds,rel:rl,cat:ct,archived:false,memories:[]};
+        newChars.push(nc); linked.push(nc);
+        if(rc.id)refMap[String(rc.id)]=nc.id; refMap[nm.toLowerCase()]=nc.id;
+        if(!ds||!rl)incIds.push(nc.id);
+      }
+    }
+    let cats=(Array.isArray(r.cats)?r.cats:[]).map(dec).filter(c=>validCats.includes(c)).slice(0,6);
+    linked.forEach(c=>{if(!cats.includes(c.cat)&&cats.length<6)cats.push(c.cat)});
+    if(!cats.length)cats=[validCats[0]];
+    const rw=Array.isArray(r.world)?r.world:[]; let anyMissed=false;
+    const builtWorld=linked.map(c=>{
+      let w=rw.find(x=>x&&(x.id===c.id||refMap[String(x.id||"")]===c.id));
+      if(!w){const nml=c.name.trim().toLowerCase(), ms=rw.filter(x=>x&&x.name&&dec(x.name).trim().toLowerCase()===nml);if(ms.length===1)w=ms[0]}
+      if(!w){anyMissed=true;w={}}
+      return {id:c.id,motive:dec(w.motive),fear:dec(w.fear),view:dec(w.view),conf:dec(w.conf||"متوسطة")};
+    });
+    newChars.forEach(nc=>D.chars.push(nc));
+    let sit=targetSit;
+    if(asNew){sit=blankSit();D.situations.unshift(sit);D.activeId=sit.id;S=sit}
+    else{sit.dialogue=[];sit.dlgSummary="";sit.dlgSumCount=0;sit.advice=null;sit.chat=[];sit.outcome="";sit.outcomeSaved=false}
+    const linkedIds=linked.map(c=>c.id);
+    sit.goal=goalText; sit.direction=dirText||goalText; sit.situation=sitText||txt; sit.cats=cats;
+    sit.offIds=D.chars.filter(c=>!c.archived&&cats.includes(c.cat)&&!linkedIds.includes(c.id)).map(c=>c.id);
+    sit.world=builtWorld;
+    sit.clarify=(Array.isArray(r.questions)?r.questions:[]).slice(0,4).map(q=>({q:dec(typeof q==="string"?q:(q&&q.q)),a:""})).filter(x=>x.q.trim());
+    sit.dangerNote=!!r.danger; sit.matchWarn=anyMissed?"المودل ما رجعش تطابق واضح لبعض الشخصيات.":"";
+    sit.incompleteIds=incIds; sit.quickReview=true; sit.hashes.world=hInputs(sit); sit.step=0;
+    quickDraft=""; quickOpen=true;
+  },"كنستخرج المعطيات وكنبني العالم...",true);
+}
+
+/* ---------- Render ---------- */
+function render(keepScroll=false){
+  const sy=keepScroll?window.scrollY:0, m=maxStep();
+  const staleAt=[false,false,false,staleWorld(),staleDlg(),staleAdvice()];
+  $("steps").innerHTML=STEPS.map((s,i)=>`<button class="step ${!peopleMode&&i===S.step?"on":""}" ${busy?"disabled":""} onclick="setStep(${i});closeMenu()">${i+1}. ${s}${(i>m||staleAt[i])?" ⚠️":""}</button>`).join("");
+  renderHist();
+  const d=$("dirBar");
+  if(!peopleMode&&S.direction){d.style.display="block";d.innerHTML="<b>الاتجاه:</b> "+esc(S.direction)}else d.style.display="none";
+  const consent=(!D.consented&&!peopleMode&&S.step===0)?`<div class="card"><b>🔒 الخصوصية</b><p class="note" style="font-size:12px;margin:4px 0">بياناتك كتبقى محفوظة فهاد الجهاز بوحدو. النصوص اللي كتختار تحليلها كتمشي لمزود الـ AI اللي حددتيه فالإعدادات (وتقدر تفعل إخفاء الأسماء من الإعدادات).</p><button class="btn sm" onclick="D.consented=true;save(true,false);render()">فهمت ✔️</button></div>`:"";
+  const dangerCard=(!peopleMode&&S.dangerNote)?`<div class="warnBox"><b>⚠️ تنبيه سلامة:</b> فهاد الموقف إشارات لخطر أو أذى حقيقي. إلى كنتي فخطر دابا، هضر مع شخص كتثق فيه أو مختص/مصالح المساعدة فبلادك. <button class="btn sm sec" onclick="S.dangerNote=false;save(true,false);render(true)">إخفاء</button></div>`:"";
+  const body=peopleMode?renderPeople():(quickBoxHtml()+[p1,p2,p3,p4,p5,p6][S.step]());
+  const v=$("view");
+  v.innerHTML=consent+dangerCard+body+(busy?`<div class="load" id="ld">⏳ ${esc(busyMsg||"كنخدم...")}<span id="ldProg"></span> <button type="button" class="btn sec sm" id="cancelBtn" style="margin:0 8px" onclick="cancelRun()">إلغاء</button></div>`:"")+(errState?errBox():"");
+  if(busy){
+    v.querySelectorAll("button,textarea,input,select").forEach(el=>{if(el.id!=="cancelBtn")el.disabled=true});
+    const ld=$("ld");if(ld)ld.scrollIntoView({block:"nearest",behavior:"smooth"});
+  }else if(keepScroll)window.scrollTo(0,sy);
+}
+function errBox(){return `<div class="err">${esc(errState.msg)}<div class="row">${errState.cfg?`<button class="btn sec" onclick="openSettings()">⚙️ الإعدادات</button>`:""}${errState.fn?`<button class="btn" onclick="retry()">🔁 إعادة</button>`:""}</div></div>`}
+function retry(){const f=errState&&errState.fn;errState=null;render(true);if(f)f()}
+function cancelRun(){runEpoch++;if(activeAC){activeAC.abort();activeAC=null}busy=false;busyMsg="";render(true)}
+async function run(fn,label,dirty=true){
+  if(busy)return;
+  const ep=runEpoch; busy=true; busyMsg=label||"كنخدم..."; errState=null; render(true);
+  try{await fn()}catch(e){if(ep===runEpoch)errState={msg:e.message||String(e),cfg:!!e.cfg,fn:()=>run(fn,label,dirty)}}
+  if(ep!==runEpoch)return;
+  busy=false; busyMsg=""; save(true,dirty&&!errState); render(true);
+  if(errState){const b=$("view").querySelector(".err");if(b)b.scrollIntoView({block:"nearest",behavior:"smooth"})}
+}
+
+/* ---------- People Section ---------- */
+function charSitCount(id){
+  return D.situations.filter(s=>(s.world||[]).some(w=>w.id===id)||(s.dialogue||[]).some(d=>d.whoId===id)||(s.advice&&Array.isArray(s.advice.cards)&&s.advice.cards.some(a=>a.id===id))).length;
+}
+function renderPeople(){
+  const vis=D.chars.filter(c=>showArch||!c.archived), archCount=D.chars.filter(c=>c.archived).length;
+  const list=vis.map(c=>{
+    const mems=c.memories||[], lastMem=mems.length?mems[mems.length-1].note:"", sitsN=charSitCount(c.id);
+    return `<div class="card ${c.archived?"off":""}">
+      <div class="row" style="justify-content:space-between"><b>${esc(c.name)}</b><div class="row"><span class="tag">${esc(c.cat)}</span>${c.archived?'<span class="tag w">مؤرشفة</span>':""}</div></div>
+      <div>${esc(c.desc||"بدون وصف")}</div>
+      <div class="note">العلاقة: ${esc(c.rel||"—")} · المواقف: ${sitsN} · الخلاصات: ${mems.length}</div>
+      ${lastMem?`<div class="note">🧠 آخر خلاصة: ${esc(lastMem)}</div>`:""}
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm" onclick="newSitWithChar('${c.id}')">➕ موقف جديد مع هاد الشخص</button>
+        <button class="btn sec sm" onclick="openCharForm('${c.id}')">تعديل</button>
+        ${c.archived
+          ?`<button class="btn sec sm" onclick="unarchiveChar('${c.id}')">إرجاع من الأرشفة</button>${canHardDelete(c.id)?`<button class="btn bad sm" onclick="hardDelChar('${c.id}')">مسح نهائي</button>`:""}`
+          :`<button class="btn sec sm" onclick="delChar('${c.id}')">أرشفة</button>`}
+      </div>
+    </div>`;
+  }).join("");
+  const cd=charDraft, cats=allCatsList();
+  const form=cd?`<div class="card"><label>الاسم أو اللقب</label><input id="cn" value="${esc(cd.name)}" oninput="charDraft.name=this.value">
+<label>وصف الشخصية</label><textarea id="cd" style="min-height:70px" oninput="charDraft.desc=this.value">${esc(cd.desc)}</textarea>
+<label>شنو كيجمعها بيك أو كيفاش تعرفتي عليها</label><input id="cr" value="${esc(cd.rel)}" oninput="charDraft.rel=this.value">
+<label>التصنيف</label><select id="cc" onchange="charDraft.cat=this.value">${cats.map(x=>`<option ${x===cd.cat?"selected":""}>${esc(x)}</option>`).join("")}</select>
+<button class="btn" onclick="saveChar()">حفظ الشخصية</button><button class="btn sec" onclick="editId=null;charDraft=null;render(true)">إلغاء</button></div>`
+  :`<div class="row"><button class="btn sec" onclick="openCharForm('new')">➕ شخصية جديدة</button>${archCount?`<button class="btn sec" onclick="showArch=!showArch;render(true)">${showArch?"إخفاء المؤرشفين":"إظهار المؤرشفين ("+archCount+")"}</button>`:""}</div>`;
+  return `<div class="row" style="justify-content:space-between"><h2>👥 الأشخاص</h2><button class="btn sec sm" onclick="peopleMode=false;render()">↩️ رجوع للموقف</button></div>
+  <p class="h">لائحة الأشخاص المحفوظين عبر جميع المواقف.</p>${list||'<div class="note">ما كاين حتى شخص محفوظ.</div>'}${form}`;
+}
+
+/* phase 1 */
+function p1(){return `<h2>1. الهدف (الاتجاه)</h2><p class="h">شنو بغيتي من هاد الموقف؟ كيتحدد أولا وكيبقى حاكم النصيحة كاملة.</p>
+<textarea id="goal" oninput="S.goal=this.value;save(false,true)" placeholder="مثلا: بغيت نحافظ على علاقتي مع خويا بلا ما نتنازل على حقي...">${esc(S.goal)}</textarea>
+<button class="btn" onclick="confirmGoal()">أكد ✔️ وكمل</button><button class="btn sec" onclick="sumGoal()">✨ لخص لي الاتجاه بالمودل (اختياري)</button>
+${S.direction?`<div class="card"><label>الاتجاه الحالي (تقدر تعدلو)</label><textarea id="dirEd" oninput="S.direction=this.value;save(false,true)" style="min-height:60px">${esc(S.direction)}</textarea>
+<button class="btn" onclick="confirmDir()">أكد الاتجاه ✔️ وكمل</button></div>`:""}`}
+function confirmGoal(){const g=$("goal").value.trim();S.goal=g;if(!g){errState={msg:"كتب الهدف أولا.",fn:null};save(true,false);render(true);return}S.direction=g;save(true,true);setStep(1)}
+function sumGoal(){
+  const sit=S, ep=runEpoch;
+  sit.goal=$("goal").value.trim(); if(!sit.goal){errState={msg:"كتب الهدف أولا.",fn:null};save(true,false);render(true);return}
+  if(!needModel())return;
+  run(async()=>{
+    const r=await llm(sysPrompt()+" لخص هدف المستخدم فجملة واحدة قصيرة تبدأ بفعل. أجب بـ JSON فقط: {\"direction\":\"...\",\"danger\":false}",sit.goal);
+    if(ep!==runEpoch)return;
+    if(r.danger)sit.dangerNote=true;
+    sit.direction=String(r.direction||"").trim()||sit.goal;
+  },"كنلخص الاتجاه...",true);
+}
+function confirmDir(){S.direction=($("dirEd").value.trim()||S.direction);S.goal=S.goal||S.direction;save(true,true);setStep(1)}
+
+/* phase 2 */
+function p2(){
+  const cats=allCatsList();
+  const clarHtml=(S.clarify||[]).length?`<div class="card"><b>🔍 أسئلة توضيحية (اختياري)</b>${S.clarify.map((q,i)=>`<label>${esc(q.q)}</label><input value="${esc(q.a)}" oninput="S.clarify[${i}].a=this.value;save(false,true)" placeholder="اختياري...">`).join("")}</div>`:"";
+  const addCatHtml=addingCat?`<div class="inRow"><input id="newCatIn" placeholder="اسم التصنيف الجديد..."><button class="btn sm" onclick="addCustomCat()">إضافة</button><button class="btn sec sm" onclick="addingCat=false;render(true)">إلغاء</button></div>`:`<button class="chip" onclick="addingCat=true;render(true)">➕ تصنيف خاص</button>`;
+  return `<h2>2. الموقف</h2><p class="h">شنو وقع؟ ومن بعد اختار التصنيف: واحد، بزاف، ولا الكل.</p>
+<textarea id="sit" oninput="S.situation=this.value;save(false,true)" placeholder="وصف الموقف...">${esc(S.situation)}</textarea>
+<div class="chips">${cats.map(c=>{const on=S.cats.includes(c);return `<button class="chip ${on?"on":""}" aria-pressed="${on}" onclick="togCat('${esc(c)}')">${esc(c)}${CAT_HINT[c]?" ("+CAT_HINT[c]+")":""}</button>`}).join("")}<button class="chip" onclick="allCats()">الكل</button>${addCatHtml}</div>
+${clarHtml}<div class="row"><button class="btn sec" onclick="askClarify()">🔍 أسئلة توضيحية (اختياري)</button><button class="btn" onclick="toChars()">التالي: الشخصيات</button></div>`;
+}
+function keepSit(){const e=$("sit");if(e)S.situation=e.value}
+function togCat(c){keepSit();const i=S.cats.indexOf(c);i<0?S.cats.push(c):S.cats.splice(i,1);save(true,true);render(true)}
+function allCats(){keepSit();const cats=allCatsList();S.cats=S.cats.length===cats.length?[]:cats.slice();save(true,true);render(true)}
+function addCustomCat(){
+  const v=($("newCatIn")&&$("newCatIn").value||"").trim(); if(!v)return;
+  if(!allCatsList().includes(v)){D.customCats=D.customCats||[];D.customCats.push(v)}
+  if(!S.cats.includes(v))S.cats.push(v);
+  addingCat=false;save(true,true);render(true);
+}
+function askClarify(){
+  keepSit(); const sit=S, ep=runEpoch;
+  if(!sit.situation.trim()){errState={msg:"كتب وصف الموقف أولا.",fn:null};render(true);return}
+  if(!needModel())return;
+  run(async()=>{
+    const r=await llm(sysPrompt()+" اقترح 3 إلى 4 أسئلة قصيرة ومركزة كتوضح الجوانب الناقصة فهاد الموقف. أجب بـ JSON فقط: {\"questions\":[\"...\"],\"danger\":false}","الاتجاه: "+sit.direction+"\nالموقف: "+sit.situation);
+    if(ep!==runEpoch)return;
+    if(r.danger)sit.dangerNote=true;
+    const qs=Array.isArray(r.questions)?r.questions:[];
+    sit.clarify=qs.slice(0,5).map(q=>({q:String(q),a:""})).filter(x=>x.q.trim());
+  },"كنستخرج أسئلة توضيحية...",true);
+}
+function toChars(){keepSit();if(!S.situation.trim()||!S.cats.length){errState={msg:"كتب الموقف واختار تصنيف واحد على الأقل.",fn:null};render(true);return}setStep(2)}
+
+/* phase 3 */
+function openCharForm(id){
+  editId=id;
+  if(id==="new")charDraft={name:"",desc:"",rel:"",cat:S.cats[0]||allCatsList()[0]};
+  else{const x=D.chars.find(c=>c.id===id);charDraft=x?{name:x.name,desc:x.desc,rel:x.rel,cat:x.cat}:null}
+  render(true);
+}
+function canHardDelete(id){
+  return !D.situations.some(s=>(s.world||[]).some(w=>w.id===id)||(s.dialogue||[]).some(d=>d.whoId===id)||(s.advice&&Array.isArray(s.advice.cards)&&s.advice.cards.some(a=>a.id===id)));
+}
+function p3(){
+  const off=S.offIds||[], cats=allCatsList();
+  const vis=D.chars.filter(c=>showArch||!c.archived), archCount=D.chars.filter(c=>c.archived).length;
+  const list=vis.map(c=>{
+    const inCat=S.cats.includes(c.cat), on=!c.archived&&inCat&&!off.includes(c.id);
+    const mems=c.memories||[], lastMem=mems.length?mems[mems.length-1].note:"";
+    return `<div class="card ${on?"":"off"}"><div class="row" style="justify-content:space-between"><b>${esc(c.name)}</b><div class="row"><span class="tag">${esc(c.cat)}</span>${c.archived?'<span class="tag w">مؤرشفة</span>':""}</div></div>
+<div>${esc(c.desc)}</div><div class="note">العلاقة: ${esc(c.rel)}</div>${lastMem?`<div class="note">🧠 آخر خلاصة (${mems.length}): ${esc(lastMem)}</div>`:""}
+${c.archived
+  ?`<div class="row"><button class="btn sec sm" onclick="unarchiveChar('${c.id}')">إرجاع من الأرشفة</button>${canHardDelete(c.id)?`<button class="btn bad sm" onclick="hardDelChar('${c.id}')">مسح نهائي</button>`:""}</div>`
+  :`${inCat?`<div class="chips"><button class="chip ${on?"ok":""}" aria-pressed="${on}" onclick="togSitChar('${c.id}')">${on?"✔️ داخلة فهاد الموقف":"✖️ مستبعدة من هاد الموقف"}</button></div>`:'<div class="note">خارج التصنيفات المختارة، ما غاديش تدخل.</div>'}
+<button class="btn sec" onclick="openCharForm('${c.id}')">تعديل</button><button class="btn sec" onclick="delChar('${c.id}')">أرشفة</button>`}</div>`;
+  }).join("");
+  const cd=charDraft;
+  const form=cd?`<div class="card"><label>الاسم أو اللقب</label><input id="cn" value="${esc(cd.name)}" oninput="charDraft.name=this.value">
+<label>وصف الشخصية</label><textarea id="cd" style="min-height:70px" oninput="charDraft.desc=this.value">${esc(cd.desc)}</textarea>
+<label>شنو كيجمعها بيك أو كيفاش تعرفتي عليها</label><input id="cr" value="${esc(cd.rel)}" oninput="charDraft.rel=this.value">
+<label>التصنيف</label><select id="cc" onchange="charDraft.cat=this.value">${cats.map(x=>`<option ${x===cd.cat?"selected":""}>${esc(x)}</option>`).join("")}</select>
+<button class="btn" onclick="saveChar()">حفظ الشخصية</button><button class="btn sec" onclick="editId=null;charDraft=null;render(true)">إلغاء</button></div>`:`<div class="row"><button class="btn sec" onclick="openCharForm('new')">➕ شخصية جديدة</button>${archCount?`<button class="btn sec" onclick="showArch=!showArch;render(true)">${showArch?"إخفاء المؤرشفين":"إظهار المؤرشفين ("+archCount+")"}</button>`:""}</div>`;
+  return `<h2>3. الشخصيات</h2><p class="h">الشخصيات كتبقى محفوظة فكل المواقف وتقدر تزيد شخصية فأي وقت. التصنيفات المختارة: ${esc(S.cats.join("، ")||"ما كايناش")}</p>${list||'<div class="note">باقي ما زدتي حتى شخصية.</div>'}${form}<div class="row"><button class="btn" onclick="toWorld()">التالي: بناء العالم</button></div>`;
+}
+function togSitChar(id){S.offIds=S.offIds||[];const i=S.offIds.indexOf(id);i<0?S.offIds.push(id):S.offIds.splice(i,1);save(true,true);render(true)}
+function delChar(id){
+  if(!confirm("تأرشف هاد الشخصية؟ كتختفي من اللائحة ولكن السجل والمواقف القديمة كيبقاو محفوظين."))return;
+  const c=D.chars.find(x=>x.id===id); if(c)c.archived=true;
+  S.offIds=S.offIds||[]; if(!S.offIds.includes(id))S.offIds.push(id);
+  save(true,true);render(true);
+}
+function unarchiveChar(id){
+  const c=D.chars.find(x=>x.id===id); if(c)c.archived=false;
+  S.offIds=(S.offIds||[]).filter(x=>x!==id);
+  save(true,true);render(true);
+}
+function hardDelChar(id){
+  if(!canHardDelete(id)){alert("ما يمكنش المسح النهائي حيت الشخصية مستعملة فموقف قديم.");return}
+  if(!confirm("تأكيد أول: مسح هاد الشخصية نهائيا؟")||!confirm("تأكيد ثاني: غادي تمسح بصفة نهائية وما تبقاش ترجع، واش متأكد؟"))return;
+  D.chars=D.chars.filter(c=>c.id!==id);
+  D.situations.forEach(s=>{s.offIds=(s.offIds||[]).filter(x=>x!==id)});
+  save(true,false);render(true);
+}
+function saveChar(){
+  const o={name:(charDraft?charDraft.name:$("cn").value).trim(),desc:(charDraft?charDraft.desc:$("cd").value).trim(),rel:(charDraft?charDraft.rel:$("cr").value).trim(),cat:charDraft?charDraft.cat:$("cc").value};
+  if(!o.name||!o.desc){errState={msg:"الاسم والوصف ضروريين.",fn:null};render(true);return}
+  if(editId==="new"){const nc=Object.assign({id:uid(),archived:false,memories:[]},o);D.chars.push(nc);if(S.world.length&&S.cats.includes(nc.cat))S.world.push({id:nc.id,motive:"",fear:"",view:"",conf:"منخفضة"})}
+  else{const t=D.chars.find(c=>c.id===editId);if(t)Object.assign(t,o)}
+  editId=null;charDraft=null;save(true,true);render(true);
+}
+function toWorld(){
+  if(!S.direction||!S.situation.trim()||!S.cats.length){errState={msg:"عمر الهدف والموقف والتصنيفات أولا.",fn:null};render(true);return}
+  if(!activeChars().length){errState={msg:"زيد أو فعّل شخصية وحدة على الأقل فتصنيف مختار.",fn:null};render(true);return}
+  const ch=activeChars();
+  if(S.world.length)S.world=ch.map(c=>S.world.find(w=>w.id===c.id)||{id:c.id,motive:"",fear:"",view:"",conf:"منخفضة"});
+  setStep(3); if(!S.world.length&&modelOk())buildWorld(false);
+}
+
+/* phase 4 */
+function buildWorld(missingOnly=false){
+  const sit=S, ep=runEpoch;
+  if(!sit.direction||!sit.situation.trim()||!activeChars(sit).length){errState={msg:"خاصك الهدف والموقف وشخصية وحدة على الأقل أولا.",fn:null};render(true);return}
+  if(!missingOnly&&sit.world.length)return;
+  if(!needModel())return;
+  const ch=activeChars(sit), targets=missingOnly?ch.filter(c=>{const w=sit.world.find(x=>x.id===c.id);return !w||(!w.motive&&!w.fear&&!w.view)}):ch;
+  if(!targets.length)return;
+  const anon=cfg().anon?buildAnonMap(ch):null;
+  run(async()=>{
+    const r=await llm(sysPrompt()+" لكل شخصية من ("+targets.map(c=>c.id).join("، ")+") حدد فرضيات حسب وصف المستخدم: motive (دافع محتمل)، fear (خوف محتمل)، view (كيفاش غالبا كتشوف المستخدم)، conf (الثقة: عالية/متوسطة/منخفضة). أعد الحقل id كما هو. أجب بـ JSON فقط: {\"danger\":false,\"world\":[{\"id\":\"...\",\"name\":\"...\",\"motive\":\"...\",\"fear\":\"...\",\"view\":\"...\",\"conf\":\"متوسطة\"}]}",ctx(sit,anon));
+    if(ep!==runEpoch)return;
+    if(r.danger)sit.dangerNote=true;
+    const w=Array.isArray(r.world)?r.world:(Array.isArray(r)?r:[]);
+    const dec=v=>anon?unmaskStr(String(v||""),anon):String(v||"");
+    let anyMissed=false;
+    const built=targets.map(c=>{
+      const res=matchItem(w,c,targets,anon), x=res.item;
+      if(res.missed)anyMissed=true;
+      return {id:c.id,motive:dec(x.motive),fear:dec(x.fear),view:dec(x.view),conf:dec(x.conf||"متوسطة")};
+    });
+    sit.matchWarn=anyMissed?"المودل ما رجعش تطابق واضح لبعض الشخصيات.":"";
+    sit.world=missingOnly?ch.map(c=>built.find(b=>b.id===c.id)||sit.world.find(x=>x.id===c.id)||{id:c.id,motive:"",fear:"",view:"",conf:"منخفضة"}):built;
+    sit.hashes.world=hInputs(sit);
+  },"كنبني العالم المصغر...",true);
+}
+function p4(){
+  const missReq=!S.direction||!S.situation.trim()||!activeChars().length;
+  if(missReq&&!S.world.length)return `<h2>4. بناء العالم</h2><div class="warnBox">⚠️ خاصك تعمر الهدف والموقف والشخصيات أولا قبل بناء العالم.</div>`;
+  if(!S.world.length)return `<h2>4. بناء العالم</h2><p class="h">باقي ما تبنى. تقدر تخليه للمودل ولا تملاه بيدك.</p><button class="btn" onclick="buildWorld(false)">ابني العالم بالمودل</button><button class="btn sec" onclick="manualWorld()">✍️ نملاه بيدي</button>`;
+  const hasEmpty=S.world.some(w=>!w.motive&&!w.fear&&!w.view);
+  return `<h2>4. بناء العالم</h2><p class="h">هادشي فرضيات مبنية على وصفك؛ صحح أي حاجة غالطة قبل التفاعل.</p>`+
+  (S.matchWarn?`<div class="warnBox">⚠️ ${esc(S.matchWarn)}</div>`:"")+
+  (staleWorld()?`<div class="warnBox">⚠️ الهدف أو الموقف أو الشخصيات تبدلات من بعد بناء العالم.<div class="row"><button class="btn sm sec" onclick="S.world=[];S.matchWarn='';save(true,false);buildWorld(false)">إعادة بناء العالم</button></div></div>`:"")+
+  (hasEmpty?`<div class="warnBox">كاين شخصيات جديدة خاوية.<div class="row"><button class="btn sm" onclick="buildWorld(true)">✨ كمل الناقص بالمودل</button></div></div>`:"")+
+  S.world.map(w=>{const c=D.chars.find(x=>x.id===w.id)||{name:"?",cat:""};return `<div class="card"><div class="row" style="justify-content:space-between"><b>${esc(c.name)}</b><div class="row"><span class="tag">${esc(c.cat)}</span><span class="tag w">فرضية · ثقة: ${esc(w.conf||"متوسطة")}</span></div></div>
+<label>الدافع المحتمل</label><textarea style="min-height:55px" oninput="updW('${w.id}','motive',this.value)">${esc(w.motive)}</textarea>
+<label>الخوف المحتمل</label><textarea style="min-height:55px" oninput="updW('${w.id}','fear',this.value)">${esc(w.fear)}</textarea>
+<label>كيفاش كتشوفك (تقدير)</label><textarea style="min-height:55px" oninput="updW('${w.id}','view',this.value)">${esc(w.view)}</textarea></div>`}).join("")+
+  `<button class="btn sec" onclick="S.world=[];S.matchWarn='';save(true,false);buildWorld(false)">أعد البناء</button><button class="btn" onclick="toInteract()">التالي: التفاعل</button>`;
+}
+function manualWorld(){S.world=activeChars().map(c=>({id:c.id,motive:"",fear:"",view:"",conf:"يدوي"}));S.matchWarn="";S.hashes.world=hInputs();save(true,true);render(true)}
+function updW(id,k,v){const w=S.world.find(x=>x.id===id);if(w){w[k]=v;save(false,true)}}
+function toInteract(){
+  if(!S.direction||!S.situation.trim()||!activeChars().length||!S.world.length){errState={msg:"خاصك تعمر الهدف والموقف والشخصيات والعالم أولا.",fn:null};render(true);return}
+  setStep(4);if(!S.dialogue.length&&modelOk())interact(false);
+}
+
+/* phase 5 */
+function worldTxt(sit=S,anon=null){
+  const out=sit.world.map(w=>{const c=D.chars.find(x=>x.id===w.id);return c?`${c.name} (id=${c.id}): دافع=${w.motive}؛ خوف=${w.fear}؛ كتشوف المستخدم=${w.view}؛ ثقة=${w.conf||"متوسطة"}`:""}).join("\n");
+  return anon?maskStr(out,anon):out;
+}
+function dlgTxt(sit=S,anon=null,dlgArr=sit.dialogue){
+  const tail=dlgArr.slice(sit.dlgSumCount||0).map(d=>(d.me?"المستخدم (أنا)":(d.who+(d.whoId?" (id="+d.whoId+")":"")))+": "+d.text).join("\n");
+  const out=(sit.dlgSummary?"ملخص ما سبق:\n"+sit.dlgSummary+"\n---\n":"")+tail;
+  return anon?maskStr(out,anon):out;
+}
+async function maybeSummarize(sit,anon,ep){
+  const keep=6, total=sit.dialogue.length, sc=sit.dlgSumCount||0;
+  if(total-sc<12)return;
+  const chunk=sit.dialogue.slice(sc,total-keep).map(d=>(d.me?"المستخدم":d.who)+": "+d.text).join("\n");
+  const prev=sit.dlgSummary?"الملخص السابق:\n"+sit.dlgSummary+"\n":"";
+  try{
+    const sum=await llm(sysPrompt()+" لخص الحوار التالي فـ 4 أسطر مركزة بلا أسلوب JSON.",(anon?maskStr(prev+chunk,anon):prev+chunk),{json:false,temp:0.3,onProg:null});
+    if(ep===runEpoch&&sum){sit.dlgSummary=anon?unmaskStr(sum,anon):sum;sit.dlgSumCount=total-keep}
+  }catch(e){}
+}
+function parseLines(arr,ch,anon,t){
+  return (Array.isArray(arr)?arr:[]).filter(l=>l&&l.text).map(l=>{
+    const rawWho=anon?unmaskStr(l.who,anon):l.who, rawTxt=anon?unmaskStr(l.text,anon):l.text;
+    const fc=findChar(ch,{whoId:l.whoId,who:rawWho});
+    return {whoId:fc?fc.id:"",who:fc?fc.name:String(rawWho||"?"),text:String(rawTxt),me:false,t};
+  });
+}
+function interact(more){
+  const sit=S, ep=runEpoch;
+  if(!sit.direction||!sit.situation.trim()||!activeChars(sit).length||!sit.world.length){errState={msg:"خاصك تعمر الهدف والموقف والشخصيات والعالم أولا.",fn:null};render(true);return}
+  if(!needModel())return;
+  const ch=activeChars(sit), anon=cfg().anon?buildAnonMap(ch):null;
+  run(async()=>{
+    await maybeSummarize(sit,anon,ep); if(ep!==runEpoch)return;
+    const prev=sit.dialogue.length?"\nالحوار حتى الآن:\n"+dlgTxt(sit,anon):"";
+    const r=await llm(sysPrompt()+" اكتب حوارا قصيرا (5 إلى 7 أسطر) بين الشخصيات حول الموقف. كل شخصية كتهضر من دافعها وخوفها، بلا مجاملة. "+(more?"كمل من حيث وقف بلا تكرار. ":"")+"أعد whoId الصحيح لكل شخصية. أجب بـ JSON فقط: {\"danger\":false,\"lines\":[{\"whoId\":\"...\",\"who\":\"اسم الشخصية\",\"text\":\"...\"}]}",ctx(sit,anon)+"\nالعالم:\n"+worldTxt(sit,anon)+prev,{temp:0.9});
+    if(ep!==runEpoch)return;
+    if(r.danger)sit.dangerNote=true;
+    const L=parseLines(Array.isArray(r.lines)?r.lines:r,ch,anon,Date.now());
+    if(!L.length)throw new Error("المودل ما رجع حتى حوار. عاود.");
+    sit.dialogue=sit.dialogue.concat(L); sit.hashes.dlg=hWorld(sit);
+  },"الشخصيات كتهضر...",true);
+}
+function replyAsMe(){
+  const sit=S, ep=runEpoch, el=$("mySay"), txt=(el?el.value:draftSay).trim();
+  if(!sit.direction||!sit.situation.trim()||!activeChars(sit).length||!sit.world.length){errState={msg:"خاصك تعمر المراحل السابقة أولا.",fn:null};render(true);return}
+  if(!txt){errState={msg:"كتب شنو بغيتي تقول ليهم أولا.",fn:null};render(true);return}
+  if(!needModel())return;
+  const ch=activeChars(sit), anon=cfg().anon?buildAnonMap(ch):null, turnId=Date.now();
+  run(async()=>{
+    await maybeSummarize(sit,anon,ep); if(ep!==runEpoch)return;
+    const prev="\nالحوار حتى الآن:\n"+dlgTxt(sit,anon)+"\nالمستخدم (أنا): "+(anon?maskStr(txt,anon):txt);
+    const r=await llm(sysPrompt()+" المستخدم تدخل فالحوار وقال آخر جملة. اكتب رد فعل الشخصيات المباشر (3 إلى 5 أسطر) على كلامه، كل شخصية ترد من دافعها وخوفها. أعد whoId الصحيح. أجب بـ JSON فقط: {\"danger\":false,\"lines\":[{\"whoId\":\"...\",\"who\":\"اسم الشخصية\",\"text\":\"...\"}]}",ctx(sit,anon)+"\nالعالم:\n"+worldTxt(sit,anon)+prev,{temp:0.85});
+    if(ep!==runEpoch)return;
+    if(r.danger)sit.dangerNote=true;
+    const L=parseLines(Array.isArray(r.lines)?r.lines:r,ch,anon,turnId);
+    if(!L.length)throw new Error("المودل ما رجع حتى رد. عاود.");
+    draftSay=""; sit.dialogue.push({whoId:"",who:"نتا / نتي",text:txt,me:true,t:turnId},...L);
+    sit.hashes.dlg=hWorld(sit);
+  },"الشخصيات كتجاوب معاك...",true);
+}
+function undoTurn(){
+  if(!S.dialogue.length)return;
+  const lastT=S.dialogue[S.dialogue.length-1].t;
+  const removed=lastT?S.dialogue.filter(d=>d.t===lastT):[S.dialogue[S.dialogue.length-1]];
+  const myMsg=removed.find(d=>d.me); if(myMsg&&!draftSay)draftSay=myMsg.text;
+  if(lastT)S.dialogue=S.dialogue.filter(d=>d.t!==lastT); else S.dialogue.pop();
+  if(S.dialogue.length<=(S.dlgSumCount||0)){S.dlgSumCount=0;S.dlgSummary=""}
+  S.hashes.dlg=hWorld(); save(true,true); render(true);
+}
+function p5(){
+  if(!S.world.length&&!S.dialogue.length)return `<h2>5. التفاعل</h2><div class="warnBox">⚠️ خاصك تعمر الهدف والموقف والشخصيات والعالم أولا قبل التفاعل.</div>`;
+  if(!S.dialogue.length)return `<h2>5. التفاعل</h2><p class="h">الشخصيات غادي تناقش الموقف، ومن بعد تقدر تدخل معاهم فالحوار.</p><button class="btn" onclick="interact(false)">ابدأ التفاعل</button>`;
+  return `<h2>5. التفاعل</h2><p class="h">حوار الشخصيات. جرب ترد عليهم وتقدر تتراجع ↩️ وتجرب رد بديل (ماذا لو).</p>`+
+  (staleDlg()?`<div class="warnBox">⚠️ تبدل العالم أو المدخلات من بعد ما بدا الحوار.<div class="row"><button class="btn sm sec" onclick="S.dialogue=[];S.dlgSummary='';S.dlgSumCount=0;save(true,false);interact(false)">أعد بناء الحوار</button></div></div>`:"")+
+  (S.dlgSummary?`<div class="note card"><b>ملخص ما سبق:</b> ${esc(S.dlgSummary)}</div>`:"")+
+  S.dialogue.map(d=>`<div class="msg ${d.me?"me":""}"><div class="w">${esc(d.who)}</div>${esc(d.text)}</div>`).join("")+
+  `<div class="card"><label>دخل فالحوار مع الشخصيات:</label>
+  <textarea id="mySay" style="min-height:64px" oninput="draftSay=this.value" placeholder="مثلا: شوفو، أنا ما قصدتش نخسر معاكوم ولكن...">${esc(draftSay)}</textarea>
+  <div class="row"><button class="btn" onclick="replyAsMe()">أرسل ورد عليهوم 💬</button><button class="btn sec" onclick="interact(true)">كمل بلا تدخل ⏭️</button><button class="btn sec" onclick="undoTurn()">تراجع / جرب بديل ↩️</button></div></div>
+  <button class="btn" onclick="toAdvice()">التالي: النصيحة</button>`;
+}
+function toAdvice(){
+  if(!S.direction||!S.situation.trim()||!activeChars().length||!S.world.length||!S.dialogue.length){errState={msg:"خاصك تكمل المراحل السابقة والحوار أولا.",fn:null};render(true);return}
+  setStep(5);if(!S.advice&&modelOk())advise();
+}
+
+/* phase 6: Advice + Chat */
+function buildAdviseReq(sit,anon,ch,dlgArr){
+  const tone=sit.adviceTone||"حازمة";
+  return {
+    sys:sysPrompt()+" أعط نصيحة منطقية وصارمة توافق الاتجاه (هدف المستخدم) تماما. لكل شخصية: do (شنو يدير)، dont (شنو ما يديرش)، say (جملة جاهزة بنبرة "+tone+"). وفي balance أعط تقييما متوازنا لـ: contributed (فين ساهم المستخدم)، notYours (شنو ماشي من جهتو)، unclear (شنو ناقص ما يتّحكمش عليه من وصفه). أعد الحقل id كما هو. أجب بـ JSON فقط: {\"danger\":false,\"balance\":{\"contributed\":\"...\",\"notYours\":\"...\",\"unclear\":\"...\"},\"cards\":[{\"id\":\"...\",\"name\":\"...\",\"do\":\"...\",\"dont\":\"...\",\"say\":\"...\"}]}",
+    usr:ctx(sit,anon)+"\nالعالم:\n"+worldTxt(sit,anon)+"\nالحوار:\n"+dlgTxt(sit,anon,dlgArr)
+  };
+}
+function parseAdviceRes(r,ch,anon){
+  const dec=v=>anon?unmaskStr(String(v||""),anon):String(v||"");
+  const b=r.balance&&typeof r.balance==="object"?r.balance:{contributed:r.userProblem||"",notYours:"",unclear:""};
+  const cs=Array.isArray(r.cards)?r.cards:[];
+  let anyMissed=false;
+  const cards=ch.map(c=>{
+    const res=matchItem(cs,c,ch,anon), x=res.item;
+    if(res.missed)anyMissed=true;
+    return {id:c.id,do:dec(x.do),dont:dec(x.dont),say:dec(x.say)};
+  });
+  return {anyMissed,advice:{balance:{contributed:dec(b.contributed),notYours:dec(b.notYours),unclear:dec(b.unclear)},cards}};
+}
+function formatAdviceChat(sit){
+  const A=sit.advice; if(!A)return "";
+  const B=A.balance||{}, parts=[];
+  if(sit.dangerNote)parts.push("⚠️ تنبيه سلامة: كاين إشارات لخطر أو أذى حقيقي فهاد الموقف.");
+  if(B.contributed)parts.push("• فين ساهمتي نتا: "+B.contributed);
+  if(B.notYours)parts.push("• ماشي من جهتك: "+B.notYours);
+  if(B.unclear)parts.push("• ما واضحش من الوصف: "+B.unclear);
+  (A.cards||[]).forEach(a=>{
+    const c=D.chars.find(x=>x.id===a.id)||{name:"?"};
+    parts.push("\n👤 "+c.name+":\n✅ دير: "+a.do+"\n⛔ ما ديرش: "+a.dont+"\n💬 قول ليه/ليها ("+(sit.adviceTone||"حازمة")+"): «"+a.say+"»");
+  });
+  parts.push("\n(هادشي حسب وصفك للموقف)");
+  return parts.join("\n");
+}
+function ensureAdviceChat(sit=S){
+  if(sit.advice&&(!sit.chat||!sit.chat.length)){
+    sit.chat=[{role:"model",text:formatAdviceChat(sit),t:Date.now(),question:"",actions:[]}];
+  }
+}
+function advise(){
+  const sit=S, ep=runEpoch;
+  if(!sit.direction||!sit.situation.trim()||!activeChars(sit).length||!sit.world.length||!sit.dialogue.length){errState={msg:"خاصك تكمل المراحل السابقة والحوار أولا.",fn:null};render(true);return}
+  if(!needModel())return;
+  const ch=activeChars(sit), anon=cfg().anon?buildAnonMap(ch):null;
+  run(async()=>{
+    const q=buildAdviseReq(sit,anon,ch,sit.dialogue);
+    const r=await llm(q.sys,q.usr,{temp:0.5});
+    if(ep!==runEpoch)return;
+    if(r.danger)sit.dangerNote=true;
+    const parsed=parseAdviceRes(r,ch,anon);
+    sit.matchWarn=parsed.anyMissed?"المودل ما رجعش تطابق واضح لبعض الشخصيات.":"";
+    sit.advice=parsed.advice;
+    sit.chat=[{role:"model",text:formatAdviceChat(sit),t:Date.now(),question:"",actions:[]}];
+    sit.hashes.advice=hDlg(sit);
+  },"كنكتب النصيحة...",true);
+}
+function chatContext(sit,anon){
+  const active=activeChars(sit);
+  const charsTxt=active.map((c,i)=>{
+    const mems=(c.memories||[]).map(m=>m.note).filter(Boolean).join(" / ");
+    return (i+1)+") id="+c.id+" | "+c.name+" | تصنيف: "+c.cat+" | وصف: "+c.desc+" | العلاقة: "+c.rel+(mems?" | ذاكرة: "+mems:"");
+  }).join("\n");
+  const last10=(sit.chat||[]).slice(-10).map(m=>(m.role==="me"?"المستخدم":"المستشار")+": "+m.text).join("\n");
+  const out="الهدف الخام (goal): "+sit.goal+"\nالاتجاه (direction): "+sit.direction+"\nالموقف (situation): "+sit.situation+"\nالتصنيفات (cats): "+sit.cats.join("، ")+"\nالشخصيات:\n"+charsTxt+"\nالعالم:\n"+worldTxt(sit,anon)+"\nالحوار:\n"+dlgTxt(sit,anon)+(sit.outcome.trim()?"\nالنتيجة المسجلة (outcome): "+sit.outcome.trim():"")+"\nآخر رسائل الدردشة:\n"+last10;
+  return anon?maskStr(out,anon):out;
+}
+function sendChat(){
+  const sit=S, ep=runEpoch, el=$("chatIn"), txt=(el?el.value:chatDraft).trim();
+  if(!txt){errState={msg:"كتب رسالتك أولا.",fn:null};render(true);return}
+  if(!needModel())return;
+  const ch=activeChars(sit), anon=cfg().anon?buildAnonMap(ch):null;
+  const catsList=allCatsList().slice(0,6).join("، ");
+  const sys=sysPrompt()+` نتا دابا فدردشة متابعة النصيحة. جاوب المستخدم بناءً على السياق كامل وبصراحة ومنطق.
+أجب بـ JSON فقط بهاد الشكل: {"reply":"...","actions":[...],"question":"..."}
+- reply: جوابك العادي.
+- question: سؤال واحد اختياري إلا خاصتك معلومة ناقصة (خليه "" إلا ما كانش).
+- actions: صفر ولا أكثر من اقتراحات التعديل (ما كيتطبقوش حتى يوافق المستخدم):
+  1) {"type":"char_update","id":"id_الشخصية","field":"motive|fear|view|conf|desc|rel|cat","value":"..."}
+  2) {"type":"char_add","name":"...","desc":"...","rel":"...","cat":"من (${catsList})"} — إلا المستخدم طلب زيادة شخصية جديدة بلا وصف أو علاقة، ما ترسلش char_add وسول عليها فـ question.
+  3) {"type":"sit_update","field":"goal|direction|situation","value":"..."}
+  4) {"type":"memory_add","charId":"id_الشخصية","note":"..."}`;
+  const usr=chatContext(sit,anon)+"\n\nرسالة المستخدم الجديدة:\n"+(anon?maskStr(txt,anon):txt);
+  run(async()=>{
+    const r=await llm(sys,usr,{temp:0.7});
+    if(ep!==runEpoch)return;
+    const dec=v=>anon?unmaskStr(String(v||""),anon):String(v||"");
+    const reply=dec(r.reply).trim(), question=dec(r.question).trim();
+    const rawActs=Array.isArray(r.actions)?r.actions:[];
+    const actions=rawActs.filter(a=>a&&typeof a==="object"&&["char_update","char_add","sit_update","memory_add"].includes(a.type)).map(a=>{
+      const x={type:a.type,status:"pending",noteMsg:""};
+      if(a.type==="char_update"){x.id=String(a.id||"");x.field=String(a.field||"");x.value=dec(a.value)}
+      else if(a.type==="char_add"){x.name=dec(a.name).trim();x.desc=dec(a.desc).trim();x.rel=dec(a.rel).trim();x.cat=dec(a.cat).trim()}
+      else if(a.type==="sit_update"){x.field=String(a.field||"");x.value=dec(a.value)}
+      else if(a.type==="memory_add"){x.charId=String(a.charId||"");x.note=dec(a.note).trim()}
+      return x;
+    });
+    if(!reply&&!question&&!actions.length){const e=new Error("المودل ما رجعش جواب واضح. عاود.");e.retry=true;throw e}
+    chatDraft="";
+    sit.chat=sit.chat||[];
+    sit.chat.push({role:"me",text:txt,t:Date.now(),question:"",actions:[]});
+    sit.chat.push({role:"model",text:reply||question,t:Date.now(),question:reply?question:"",actions});
+  },"كيكتب...",true);
+}
+function resolveCharRef(idOrName){
+  const byId=D.chars.find(c=>c.id===idOrName); if(byId)return byId;
+  const nm=String(idOrName||"").trim().toLowerCase();
+  const ms=activeChars(S).filter(c=>c.name.trim().toLowerCase()===nm);
+  return ms.length===1?ms[0]:null;
+}
+function actionLabel(a){
+  if(a.type==="char_update"){
+    const c=resolveCharRef(a.id);
+    return `تعديل ${FLD_LBL[a.field]||a.field} ${c?c.name:"?"} ← ${a.value}`;
+  }
+  if(a.type==="char_add")return `إضافة شخصية: ${a.name}${a.cat?" ("+a.cat+")":""}${a.desc?" — "+a.desc:""}`;
+  if(a.type==="sit_update")return `تعديل ${FLD_LBL[a.field]||a.field} ← ${a.value}`;
+  if(a.type==="memory_add"){const c=resolveCharRef(a.charId);return `إضافة للذاكرة (${c?c.name:"?"}) ← ${a.note}`}
+  return a.type;
+}
+function applyChatAction(mi,ai){
+  const m=S.chat&&S.chat[mi], a=m&&m.actions&&m.actions[ai];
+  if(!a||a.status!=="pending")return;
+  if(a.type==="char_update"){
+    const c=resolveCharRef(a.id);
+    if(!c||!["motive","fear","view","conf","desc","rel","cat"].includes(a.field)){a.noteMsg="ما لقيتش الشخصية ولا الحقل.";save(true,false);render(true);return}
+    if(["motive","fear","view","conf"].includes(a.field)){
+      let w=S.world.find(x=>x.id===c.id);
+      if(!w){w={id:c.id,motive:"",fear:"",view:"",conf:"متوسطة"};S.world.push(w)}
+      w[a.field]=String(a.value||"");
+    }else{
+      if(a.field==="cat"){
+        const cats=allCatsList().slice(0,6);
+        if(!cats.includes(a.value)){a.noteMsg="التصنيف ماشي فـ 6 تصنيفات المسموح بها.";save(true,false);render(true);return}
+        if(!S.cats.includes(a.value)){if(S.cats.length>=6){a.noteMsg="وصلتي للحد الأقصى (6 تصنيفات).";save(true,false);render(true);return}S.cats.push(a.value)}
+      }
+      c[a.field]=String(a.value||"");
+    }
+  }else if(a.type==="char_add"){
+    if(activeChars(S).length>=5){a.noteMsg="وصلتي للحد الأقصى (5 شخصيات فالموقف). ما يمكنش تزيد أكثر.";save(true,false);render(true);return}
+    if(!a.name||!a.desc){a.noteMsg="خاص وصف الشخصية أولا قبل الإضافة.";save(true,false);render(true);return}
+    const validCats=allCatsList().slice(0,6), cat=validCats.includes(a.cat)?a.cat:(S.cats[0]||validCats[0]);
+    if(!S.cats.includes(cat)){
+      if(S.cats.length>=6){a.noteMsg="وصلتي للحد الأقصى (6 تصنيفات).";save(true,false);render(true);return}
+      S.cats.push(cat);
+    }
+    const nc={id:uid(),name:a.name,desc:a.desc,rel:a.rel||"",cat,archived:false,memories:[]};
+    D.chars.push(nc);
+    if(S.world.length)S.world.push({id:nc.id,motive:"",fear:"",view:"",conf:"متوسطة"});
+  }else if(a.type==="sit_update"){
+    if(!["goal","direction","situation"].includes(a.field)){a.noteMsg="حقل غير مدعوم.";save(true,false);render(true);return}
+    S[a.field]=String(a.value||"");
+  }else if(a.type==="memory_add"){
+    const c=resolveCharRef(a.charId);
+    if(!c||!a.note){a.noteMsg="ما لقيتش الشخصية ولا الملاحظة.";save(true,false);render(true);return}
+    c.memories=c.memories||[];
+    c.memories.push({sitId:S.id,date:Date.now(),note:a.note});
+  }
+  a.status="applied"; a.noteMsg="";
+  recalcHashes(S);
+  save(true,true); render(true);
+}
+function rejectChatAction(mi,ai){
+  const m=S.chat&&S.chat[mi], a=m&&m.actions&&m.actions[ai];
+  if(!a||a.status!=="pending")return;
+  a.status="rejected";
+  save(true,false); render(true);
+}
+function copySay(btn,idx){
+  const a=S.advice&&S.advice.cards&&S.advice.cards[idx]; if(!a||!a.say)return;
+  const done=()=>{const old=btn.textContent;btn.textContent="تم النسخ ✔️";setTimeout(()=>{btn.textContent=old},1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a.say).then(done).catch(()=>fallbackCopy(a.say,done));
+  else fallbackCopy(a.say,done);
+}
+function fallbackCopy(t,cb){
+  const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();try{document.execCommand("copy");cb()}catch(e){}ta.remove();
+}
+function trySay(idx){
+  const a=S.advice&&S.advice.cards&&S.advice.cards[idx]; if(!a||!a.say)return;
+  draftSay=a.say; setStep(4);
+  const el=$("mySay"); if(el){el.focus();el.scrollIntoView({block:"nearest",behavior:"smooth"})}
+}
+function saveOutcome(){
+  const sit=S, ep=runEpoch, out=($("outTxt")?$("outTxt").value:sit.outcome).trim();
+  sit.outcome=out; if(!out){sit.outcomeSaved=false;save(true,true);render(true);return}
+  if(!needModel()){save(true,true);return}
+  const ch=activeChars(sit), anon=cfg().anon?buildAnonMap(ch):null;
+  run(async()=>{
+    const r=await llm(sysPrompt()+" المستخدم سجل شنو وقع فعلا فالميدان. لكل شخصية، لخص فجملة قصيرة واحدة الدرس أو الطبع اللي بان منها باش يتسجل فذاكرتها للمواقف الجاية. أعد id كما هو. أجب بـ JSON فقط: {\"memories\":[{\"id\":\"...\",\"name\":\"...\",\"note\":\"...\"}]}",ctx(sit,anon)+"\nالنتيجة فالواقع:\n"+(anon?maskStr(out,anon):out),{temp:0.4});
+    if(ep!==runEpoch)return;
+    const ms=Array.isArray(r.memories)?r.memories:[];
+    let anyMissed=false;
+    ch.forEach(c=>{
+      const res=matchItem(ms,c,ch,anon), x=res.item;
+      if(res.missed){anyMissed=true;return}
+      const n=anon?unmaskStr(String(x.note||""),anon):String(x.note||"");
+      if(n.trim()){c.memories=c.memories||[];c.memories.push({sitId:sit.id,date:Date.now(),note:n.trim()})}
+    });
+    sit.matchWarn=anyMissed?"المودل ما رجعش تطابق واضح لبعض الشخصيات.":"";
+    sit.outcomeSaved=true;
+  },"كنحدث ذاكرة الشخصيات...",true);
+}
+function followUpRound(){
+  const sit=S, ep=runEpoch, out=($("outTxt")?$("outTxt").value:sit.outcome).trim();
+  if(!out){errState={msg:"كتب شنو وقع فالواقع أولا.",fn:null};render(true);return}
+  if(!needModel())return;
+  const ch=activeChars(sit), anon=cfg().anon?buildAnonMap(ch):null, turnId=Date.now();
+  const outLine={whoId:"",who:"متابعة الواقع",text:"شنو وقع فعلا: "+out,me:true,t:turnId};
+  run(async()=>{
+    const tempDlg=sit.dialogue.concat([outLine]);
+    const prev="\nالحوار والواقع حتى الآن:\n"+dlgTxt(sit,anon,tempDlg);
+    const r1=await llm(sysPrompt()+" هادشي اللي وقع فالواقع بعد النصيحة. اكتب رد فعل الشخصيات وتطور الحوار (4 إلى 6 أسطر) بناءً على المعطى الجديد، كل شخصية من دافعها وخوفها. أعد whoId الصحيح. أجب بـ JSON فقط: {\"danger\":false,\"lines\":[{\"whoId\":\"...\",\"who\":\"اسم الشخصية\",\"text\":\"...\"}]}",ctx(sit,anon)+"\nالعالم:\n"+worldTxt(sit,anon)+prev,{temp:0.85});
+    if(ep!==runEpoch)return;
+    const newLines=parseLines(Array.isArray(r1.lines)?r1.lines:r1,ch,anon,turnId);
+    if(!newLines.length)throw new Error("المودل ما رجع حتى حوار للمتابعة. عاود.");
+    const nextDlg=tempDlg.concat(newLines);
+    const q=buildAdviseReq(sit,anon,ch,nextDlg);
+    const r2=await llm(q.sys,q.usr,{temp:0.5});
+    if(ep!==runEpoch)return;
+    const parsed=parseAdviceRes(r2,ch,anon);
+    if(r1.danger||r2.danger)sit.dangerNote=true;
+    sit.dialogue=nextDlg;
+    sit.advice=parsed.advice;
+    sit.matchWarn=parsed.anyMissed?"المودل ما رجعش تطابق واضح لبعض الشخصيات.":"";
+    sit.chat=sit.chat||[];
+    sit.chat.push({role:"model",text:"🔄 تحديث النصيحة بعد المتابعة:\n"+formatAdviceChat(sit),t:Date.now(),question:"",actions:[]});
+    sit.hashes.dlg=hWorld(sit);
+    sit.hashes.advice=hDlg(sit);
+    sit.outcome=""; sit.outcomeSaved=false;
+  },"كنبني جولة المتابعة والنصيحة الجديدة...",true);
+}
+function p6(){
+  if(!S.advice){
+    if(!S.dialogue.length)return `<h2>6. النصيحة</h2><div class="warnBox">⚠️ خاصك تكمل المراحل السابقة والحوار أولا قبل النصيحة.</div>`;
+    return `<h2>6. النصيحة</h2><button class="btn" onclick="advise()">اكتب النصيحة</button>`;
+  }
+  ensureAdviceChat(S);
+  const A=S.advice;
+  const quickSays=(A.cards||[]).map((a,i)=>{
+    const c=D.chars.find(x=>x.id===a.id)||{name:"?"};
+    return `<div class="row" style="margin-top:6px"><span class="note">${esc(c.name)}:</span><button class="btn sec sm" onclick="copySay(this,${i})">📋 نسخ الجملة</button><button class="btn sec sm" onclick="trySay(${i})">🎭 جرب هاد الجملة</button></div>`;
+  }).join("");
+  const chatHtml=(S.chat||[]).map((m,mi)=>{
+    const acts=(m.actions||[]).map((a,ai)=>`<div class="actRow"><div><b>اقتراح:</b> ${esc(actionLabel(a))}</div>${a.noteMsg?`<div class="note" style="color:var(--bad)">${esc(a.noteMsg)}</div>`:""}${a.status==="pending"?`<div class="row" style="margin-top:4px"><button class="btn sm" onclick="applyChatAction(${mi},${ai})">طبق</button><button class="btn sec sm" onclick="rejectChatAction(${mi},${ai})">لا</button></div>`:`<div class="note">${a.status==="applied"?"✔️ تطبق":"✖️ مرفوض"}</div>`}</div>`).join("");
+    const qHtml=m.question?`<div class="actRow"><b>❓ سؤال:</b> ${esc(m.question)}</div>`:"";
+    const tools=(mi===0&&m.role==="model")?quickSays:"";
+    return `<div class="chatMsg ${m.role==="me"?"me":"model"}"><div class="w">${m.role==="me"?"نتا / نتي":"المستشار"}</div>${esc(m.text)}${qHtml}${acts}${tools}</div>`;
+  }).join("");
+  return `<h2>6. النصيحة والدردشة</h2><p class="note">هادشي حسب وصفك للموقف (النبرة: ${esc(S.adviceTone)}).</p>`+
+  (S.matchWarn?`<div class="warnBox">⚠️ ${esc(S.matchWarn)}</div>`:"")+
+  (staleAdvice()?`<div class="warnBox">⚠️ تبدل الحوار أو العالم من بعد هاد النصيحة.<div class="row"><button class="btn sm sec" onclick="advise2()">تحديث النصيحة</button></div></div>`:"")+
+  `<div class="chips">${TONES.map(t=>`<button class="chip ${S.adviceTone===t?"on":""}" aria-pressed="${S.adviceTone===t}" onclick="S.adviceTone='${t}';save(true,true);advise2()">نبرة ${t}</button>`).join("")}</div>
+  <div class="chatList">${chatHtml}</div>
+  <div class="card"><div class="inRow"><textarea id="chatIn" style="min-height:52px" oninput="chatDraft=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}" placeholder="كتب سؤالك ولا وضح شي حاجة فالموقف...">${esc(chatDraft)}</textarea><button class="btn" style="margin:0" onclick="sendChat()">إرسال</button></div></div>
+  <div class="card"><b>📝 متابعة بعد الموقف (اختياري)</b><p class="note">سجل شنو وقع فعلا باش يتعلم الوكيل طبع الشخصيات فالمواقف الجاية.</p>
+  <textarea id="outTxt" style="min-height:60px" oninput="S.outcome=this.value;S.outcomeSaved=false;save(false,true)" placeholder="مثلا: هضرت معاه بهدوء وتفهم، ولكن ما بغاش يتنازل على...">${esc(S.outcome)}</textarea>
+  <div class="row"><button class="btn sec sm" onclick="saveOutcome()">حفظ وتحديث ذاكرة الشخصيات 🧠</button>${S.outcomeSaved&&S.outcome.trim()?`<button class="btn sm" onclick="followUpRound()">🔄 جولة متابعة</button>`:""}</div></div>
+  <button class="btn sec" onclick="advise2()">أعد النصيحة</button><button class="btn" onclick="newSituation()">➕ موقف جديد</button>`;
+}
+function advise2(){S.advice=null;S.chat=[];advise()}
+
+/* ---------- settings / data ---------- */
+function showDlg(d){try{if(typeof d.showModal==="function"){if(!d.open)d.showModal();return}}catch(e){}d.setAttribute("open","");d.style.position="fixed";d.style.inset="6vh auto auto 50%";d.style.transform="translateX(-50%)";d.style.zIndex="50"}
+function hideDlg(d){try{if(typeof d.close==="function"&&d.open){d.close();return}}catch(e){}d.removeAttribute("open")}
+function setMsg(t,tp){const el=$("sMsg");el.className=tp==="err"?"err":(tp==="ok"?"okBox":(tp==="warn"?"warnBox":"note"));el.textContent=t||""}
+function updateUrlPreview(){const ep=endpoint($("sUrl").value);$("sUrlPrev").textContent=ep?"الطلب غادي يمشي لـ: "+ep:""}
+function toggleKeyVis(){const k=$("sKey"),b=$("keyVisBtn"),sh=k.type==="password";k.type=sh?"text":"password";b.textContent=sh?"🙈":"👁️"}
+function fillModelSelect(list,cur){
+  const sel=$("sModelList");
+  if(!Array.isArray(list)||!list.length){sel.classList.add("hidden");sel.innerHTML="";return}
+  sel.innerHTML='<option value="">— اختر نموذج ('+list.length+') —</option>'+list.map(m=>`<option value="${esc(m)}" ${m===cur?"selected":""}>${esc(m)}</option>`).join("");
+  sel.classList.remove("hidden");
+}
+function openSettings(){
+  const c=cfg();
+  $("sUrl").value=c.url||""; $("sKey").value=c.key||""; $("sModel").value=c.model||"";
+  $("sNoSaveKey").checked=!!c.noSaveKey; $("sLang").value=c.lang||"darija"; $("sAnon").checked=!!c.anon;
+  $("sKey").type="password"; $("keyVisBtn").textContent="👁️"; setMsg("","");
+  fillModelSelect(c.models||[],c.model||""); updateUrlPreview(); showDlg($("settings"));
+}
+function closeSettings(){saveSettings(true);hideDlg($("settings"));if(errState&&errState.cfg&&modelOk()){errState=null;render(true)}}
+function saveAndClose(){saveSettings(false);if(!modelOk()){setMsg("⚠️ كمل الرابط والمفتاح واسم المودل أولا.","err");return}closeSettings()}
+function saveSettings(silent,models){
+  const old=cfg(), u=cleanUrl($("sUrl").value), k=cleanKey($("sKey").value), m=$("sModel").value.trim();
+  const noSaveKey=$("sNoSaveKey").checked, lang=$("sLang").value||"darija", anon=$("sAnon").checked;
+  sessionKey=k;
+  sSet(CFG,JSON.stringify({url:u,key:noSaveKey?"":k,noSaveKey,lang,anon,model:m,models:Array.isArray(models)?models:(old.models||[])}));
+  updateUrlPreview(); if(!silent)setMsg("تحفظ ✔️","ok");
+}
+async function fetchModels(){
+  saveSettings(true);
+  const url=modelsEndpoint($("sUrl").value), key=cleanKey($("sKey").value);
+  if(!url||!key){setMsg("❌ دخل الرابط والمفتاح أولا.","err");return}
+  setMsg("⏳ كنجيب النماذج من "+url+" ...","");
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),15000); let r;
+  try{r=await fetch(url,{signal:ac.signal,headers:{"Authorization":"Bearer "+key}})}
+  catch(e){clearTimeout(tm);setMsg("❌ "+(ac.signal.aborted?"تأخر الجواب":("ما قدرتش نجيب القائمة (شبكة ولا CORS ولا رابط غالط). "+((e&&e.message)||"")))+" كتب الاسم يدويا.","err");return}
+  clearTimeout(tm);
+  if(!r.ok){let t="";try{t=(await r.text()).slice(0,140)}catch(e){}setMsg("❌ المزود رجع خطأ "+r.status+". "+t+" — كتب الاسم يدويا.","err");return}
+  let d;try{d=await r.json()}catch(e){setMsg("❌ جواب المزود ماشي JSON صحيح. كتب الاسم يدويا.","err");return}
+  const arr=Array.isArray(d)?d:(d&&Array.isArray(d.data)?d.data:(d&&Array.isArray(d.models)?d.models:[]));
+  const list=[...new Set(arr.map(m=>m&&(typeof m==="string"?m:(m.id||m.name))).filter(Boolean))].sort();
+  if(!list.length){setMsg("❌ ما لقيت حتى نموذج فالجواب. كتب الاسم يدويا.","err");return}
+  const cur=$("sModel").value.trim();
+  fillModelSelect(list,cur);
+  if(!cur&&list.length===1){$("sModel").value=list[0];$("sModelList").value=list[0]}
+  saveSettings(true,list);
+  setMsg("تجابو "+list.length+" نموذج ✔️ اختر من اللائحة ولا كتب يدويا.","ok");
+}
+async function testSettings(){
+  saveSettings(true);
+  if(!modelOk()){setMsg("❌ عمر الرابط والمفتاح واسم المودل أولا.","err");return}
+  setMsg("⏳ كنجرب الاتصال...","");
+  try{const t=await llm("Reply with the single word OK.","ping",{json:false,temp:null,onProg:null});setMsg("الاتصال خدام ✔️ ("+t.slice(0,40)+")","ok")}
+  catch(e){setMsg("❌ "+e.message,"err")}
+}
+function exportData(){
+  flushSave();
+  const b=new Blob([JSON.stringify({app:"sit_assistant",version:3,data:D},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="situations-backup.json";document.body.appendChild(a);a.click();a.remove();
+}
+function importData(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{
+    const j=JSON.parse(r.result);
+    if(j.app!=="sit_assistant"||!j.data||typeof j.data!=="object")throw 0;
+    if(!confirm("الاستيراد غادي يعوض كلشي الحالي. غادي نصدر البيانات الحالية أولا، تكمل؟"))return;
+    exportData();
+    D=migratePayload(j.data); S=curSit();
+    peopleMode=false; editId=null; charDraft=null; errState=null; draftSay=""; chatDraft=""; quickDraft=""; quickAsk=null; quickOpen=false;
+    save(true,false);render();setMsg("تصدرت النسخة القديمة، دابا غادي نعوض — تم الاستيراد ✔️","ok");
+  }catch(e){setMsg("❌ ملف غير صالح","err")}};
+  r.readAsText(f);ev.target.value="";
+}
+function wipe(){
+  if(!confirm("تمسح كلشي (المواقف والشخصيات والإعدادات)؟"))return;
+  runEpoch++; if(activeAC){activeAC.abort();activeAC=null}
+  busy=false; busyMsg=""; draftSay=""; chatDraft=""; quickDraft=""; quickAsk=null; quickOpen=false; sessionKey="";
+  sDel(KEY);sDel(V2_KEY);sDel(V1_KEY);sDel(CFG);
+  const s=blankSit(); D={schemaVersion:3,consented:false,activeId:s.id,customCats:[],chars:[],situations:[s]}; S=s;
+  peopleMode=false;editId=null;charDraft=null;errState=null;hideDlg($("settings"));render();
+}
+
+["sUrl","sKey","sModel"].forEach(id=>$(id).addEventListener("input",()=>saveSettings(true)));
+render();
+</script>
+</body>
+</html>
