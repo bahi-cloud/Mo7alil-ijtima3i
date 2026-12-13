@@ -550,7 +550,7 @@ function runQuickExtract(txt,asNew){
 - direction: الهدف ملخصا فجملة تبدأ بفعل.
 - situation: وصف الموقف.
 - cats: مصفوفة تصنيفات من هاد اللائحة فقط (${catsTxt}) بحد أقصى 6.
-- chars: الشخصيات المذكورة فالنص (بحد أقصى 5). إلا كانت شخصية كاينة فلائحة الشخصيات المحفوظة استعمل id ديالها، وإلا كانت جديدة خلي id فارغ واكتب name، desc، rel، cat.
+- chars: الشخصيات المذكورة فالنص (بحد أقصى 30). إلا كانت شخصية كاينة فلائحة الشخصيات المحفوظة استعمل id ديالها، وإلا كانت جديدة خلي id فارغ واكتب name، desc، rel، cat.
 - world: فرضيات لكل شخصية (motive، fear، view، conf) مرتبطة بـ id (أو name إلا كانت جديدة).
 - questions: حتى 3 أسئلة توضيحية قصيرة إلا كان شي جانب ناقص.
 أجب بـ JSON فقط: {"danger":false,"goal":"...","direction":"...","situation":"...","cats":["..."],"chars":[{"id":"","name":"...","desc":"...","rel":"...","cat":"..."}],"world":[{"id":"","name":"...","motive":"...","fear":"...","view":"...","conf":"متوسطة"}],"questions":[{"q":"..."}]}`;
@@ -561,7 +561,7 @@ function runQuickExtract(txt,asNew){
     const dec=v=>anon?unmaskStr(String(v||""),anon):String(v||"");
     const sitText=dec(r.situation).trim(), dirText=dec(r.direction).trim(), goalText=dec(r.goal).trim()||txt;
     if(!sitText&&!dirText){const e=new Error("المودل ما استخرجش معطيات كافية. عاود.");e.retry=true;throw e}
-    const validCats=allCatsList().slice(0,6), rawChars=(Array.isArray(r.chars)?r.chars:[]).slice(0,5);
+    const validCats=allCatsList().slice(0,6), rawChars=(Array.isArray(r.chars)?r.chars:[]).slice(0,30);
     const linked=[], newChars=[], incIds=[], refMap={};
     for(const rc of rawChars){
       if(!rc||typeof rc!=="object")continue;
@@ -1057,7 +1057,7 @@ function applyChatAction(mi,ai){
       c[a.field]=String(a.value||"");
     }
   }else if(a.type==="char_add"){
-    if(activeChars(S).length>=5){a.noteMsg="وصلتي للحد الأقصى (5 شخصيات فالموقف). ما يمكنش تزيد أكثر.";save(true,false);render(true);return}
+    if(activeChars(S).length>=30){a.noteMsg="وصلتي للحد الأقصى (30 شخصية فالموقف). ما يمكنش تزيد أكثر.";save(true,false);render(true);return}
     if(!a.name||!a.desc){a.noteMsg="خاص وصف الشخصية أولا قبل الإضافة.";save(true,false);render(true);return}
     const validCats=allCatsList().slice(0,6), cat=validCats.includes(a.cat)?a.cat:(S.cats[0]||validCats[0]);
     if(!S.cats.includes(cat)){
